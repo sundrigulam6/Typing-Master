@@ -1,3 +1,4 @@
+import type { User } from '@supabase/supabase-js';
 import {
   SEED_BADGES,
   SEED_LANGUAGES,
@@ -35,7 +36,6 @@ const STORAGE_KEY = 'typing_master_data_v2';
 export interface AppDatabaseState {
   currentUserId: string | null;
   profiles: Profile[];
-  passwords: Record<string, string>;
   languages: Language[];
   rounds: Round[];
   levels: Level[];
@@ -53,7 +53,6 @@ function createInitialState(): AppDatabaseState {
   return {
     currentUserId: null,
     profiles: [],
-    passwords: {},
     languages: structuredClone(SEED_LANGUAGES),
     rounds: structuredClone(SEED_ROUNDS),
     levels: structuredClone(SEED_LEVELS),
@@ -91,7 +90,6 @@ function loadState(): AppDatabaseState {
     return {
       currentUserId: parsed.currentUserId ?? null,
       profiles: parsed.profiles ?? [],
-      passwords: parsed.passwords ?? {},
       languages: parsed.languages?.length ? parsed.languages : fallback.languages,
       rounds: parsed.rounds?.length ? parsed.rounds : fallback.rounds,
       levels: parsed.levels?.length ? parsed.levels : fallback.levels,
@@ -196,7 +194,10 @@ export async function signInWithEmail(
     }
   }
 
-  return { profile: null, error: 'Authentication service is not configured. Local password sign-in is disabled for security.' };\n}\n\nfunction createLocalProfile(
+  return { profile: null, error: 'Authentication service is not configured. Local password sign-in is disabled for security.' };
+}
+
+function createLocalProfile(
   id: string,
   email: string,
   fullName: string,
@@ -321,15 +322,10 @@ export function updateProfile(
 
 export function deleteAccount(userId: string): void {
   const target = state.profiles.find((p) => p.id === userId);
-  const nextPasswords = { ...state.passwords };
-  if (target) {
-    delete nextPasswords[target.email.toLowerCase()];
-  }
   state = {
     ...state,
     currentUserId: state.currentUserId === userId ? null : state.currentUserId,
     profiles: state.profiles.filter((p) => p.id !== userId),
-    passwords: nextPasswords,
     progress: state.progress.filter((p) => p.user_id !== userId),
     sessions: state.sessions.filter((s) => s.user_id !== userId),
     userBadges: state.userBadges.filter((ub) => ub.user_id !== userId),
