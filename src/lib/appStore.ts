@@ -180,7 +180,7 @@ export async function signInWithEmail(
     if (data.user) {
       let existing = state.profiles.find((p) => p.email.toLowerCase() === normalized);
       if (!existing) {
-        const metaRole = data.user.user_metadata?.role === 'teacher' ? 'teacher' : 'student';
+        const metaRole: UserRole = 'student';
         existing = createLocalProfile(
           data.user.id,
           normalized,
