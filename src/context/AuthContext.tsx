@@ -1,4 +1,4 @@
-import React, { createContext, useContext } from 'react';
+import React, { createContext, useContext, useEffect, useState } from 'react';
 import { useAppStore } from '../hooks/useAppStore.ts';
 import {
   deleteAccount,
@@ -6,20 +6,18 @@ import {
   signInWithGoogle,
   signOutUser,
   signUpWithEmail,
+  syncAuthenticatedProfile,
   updateProfile,
 } from '../lib/appStore.ts';
+import { supabase } from '../lib/supabaseClient.ts';
 import type { Profile } from '../types/database.ts';
 import { useTheme } from './ThemeContext.tsx';
 
 interface AuthContextValue {
   user: Profile | null;
+  loading: boolean;
   signIn: (email: string, password: string) => Promise<{ profile: Profile | null; error: string | null }>;
-  signUp: (params: {
-    email: string;
-    password: string;
-    fullName: string;
-    role: 'student' | 'teacher';
-  }) => Promise<{ profile: Profile | null; error: string | null }>;
+  signUp: (params: { email: string; password: string; fullName: string; role: 'student' | 'teacher' }) => Promise<{ profile: Profile | null; error: string | null }>;
   signInGoogle: () => Promise<{ profile: Profile | null; error: string | null }>;
   signOut: () => Promise<void>;
   updateCurrentProfile: (patch: Partial<Profile>) => void;
@@ -31,72 +29,51 @@ const AuthContext = createContext<AuthContextValue | null>(null);
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const store = useAppStore();
   const { setTheme } = useTheme();
+  const [loading, setLoading] = useState(Boolean(supabase));
   const user = store.profiles.find((p) => p.id === store.currentUserId) ?? null;
 
-  const syncUserTheme = (profile: Profile | null) => {
-    if (profile?.theme) {
-      setTheme(profile.theme);
+  useEffect(() => {
+    if (!supabase) {
+      setLoading(false);
+      return;
     }
-  };
+    let active = true;
+    const applySession = (sessionUser: import('@supabase/supabase-js').User | null) => {
+      if (sessionUser) syncAuthenticatedProfile(sessionUser);
+      else clearLocalAuthenticatedUser();
+    };
+    supabase.auth.getSession().then(({ data, error }) => {
+      if (!active) return;
+      if (!error) applySession(data.session?.user ?? null);
+      setLoading(false);
+    }).catch(() => { if (active) setLoading(false); });
+    const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => {
+      if (!active) return;
+      applySession(session?.user ?? null);
+      setLoading(false);
+    });
+    return () => { active = false; listener.subscription.unsubscribe(); };
+  }, []);
 
-  const signIn = async (email: string, password: string) => {
-    const res = await signInWithEmail(email, password);
-    syncUserTheme(res.profile);
-    return res;
-  };
+  useEffect(() => {
+    if (user?.theme) setTheme(user.theme);
+  }, [user?.id, user?.theme, setTheme]);
 
-  const signUp = async (params: {
-    email: string;
-    password: string;
-    fullName: string;
-    role: 'student' | 'teacher';
-  }) => {
-    const res = await signUpWithEmail(params);
-    syncUserTheme(res.profile);
-    return res;
-  };
-
-  const signInGoogle = async () => {
-    const res = await signInWithGoogle();
-    syncUserTheme(res.profile);
-    return res;
-  };
-
-  const signOut = async () => {
-    await signOutUser();
-  };
-
-  const updateCurrentProfile = (patch: Partial<Profile>) => {
-    if (!user) return;
-    updateProfile(user.id, patch);
-  };
-
+  const signIn = (email: string, password: string) => signInWithEmail(email, password);
+  const signUp = (params: { email: string; password: string; fullName: string; role: 'student' | 'teacher' }) => signUpWithEmail(params);
+  const signInGoogle = () => signInWithGoogle();
+  const signOut = () => signOutUser();
+  const updateCurrentProfile = (patch: Partial<Profile>) => { if (user) updateProfile(user.id, patch); };
   const deleteCurrentAccount = async () => {
     if (!user) return;
-    deleteAccount(user.id);
+    throw new Error('Account deletion requires a secure server-side function and is not enabled yet.');
   };
 
-  return (
-    <AuthContext.Provider
-      value={{
-        user,
-        signIn,
-        signUp,
-        signInGoogle,
-        signOut,
-        updateCurrentProfile,
-        deleteCurrentAccount,
-      }}
-    >
-      {children}
-    </AuthContext.Provider>
-  );
+  return <AuthContext.Provider value={{ user, loading, signIn, signUp, signInGoogle, signOut, updateCurrentProfile, deleteCurrentAccount }}>{children}</AuthContext.Provider>;
 }
 
 export function useAuth() {
   const ctx = useContext(AuthContext);
-  if (!ctx) {
-    throw new Error('useAuth must be used within AuthProvider');
-  }
+  if (!ctx) throw new Error('useAuth must be used within AuthProvider');
   return ctx;
 }
