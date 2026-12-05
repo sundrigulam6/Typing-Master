@@ -6,6 +6,7 @@ import { ThemeProvider } from './context/ThemeContext.tsx';
 
 // Public Pages
 import ForgotPassword from './pages/public/ForgotPassword.tsx';
+import ResetPassword from './pages/public/ResetPassword.tsx';
 import NotFound from './pages/public/NotFound.tsx';
 import SignIn from './pages/public/SignIn.tsx';
 import SignUp from './pages/public/SignUp.tsx';
@@ -38,7 +39,8 @@ import ManageRoundsLevels from './pages/admin/ManageRoundsLevels.tsx';
 import ManageUsers from './pages/admin/ManageUsers.tsx';
 
 function RootRedirect() {
-  const { user } = useAuth();
+  const { user, loading } = useAuth();
+  if (loading) return <div className="min-h-screen flex items-center justify-center" role="status">Loading your secure session…</div>;
   if (!user) return <Navigate to="/sign-in" replace />;
   if (user.role === 'admin') return <Navigate to="/admin" replace />;
   if (user.role === 'teacher') return <Navigate to="/teacher" replace />;
@@ -56,6 +58,7 @@ export default function App() {
               <Route path="/sign-in" element={<SignIn />} />
               <Route path="/sign-up" element={<SignUp />} />
               <Route path="/forgot-password" element={<ForgotPassword />} />
+              <Route path="/reset-password" element={<ResetPassword />} />
 
               {/* Student Routes */}
               <Route
