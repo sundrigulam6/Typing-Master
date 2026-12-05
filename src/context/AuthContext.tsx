@@ -1,12 +1,12 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
 import { useAppStore } from '../hooks/useAppStore.ts';
 import {
-  deleteAccount,
   signInWithEmail,
   signInWithGoogle,
   signOutUser,
   signUpWithEmail,
   syncAuthenticatedProfile,
+  clearLocalAuthenticatedUser,
   updateProfile,
 } from '../lib/appStore.ts';
 import { supabase } from '../lib/supabaseClient.ts';
