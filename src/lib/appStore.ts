@@ -196,24 +196,7 @@ export async function signInWithEmail(
     }
   }
 
-  const found = state.profiles.find((p) => p.email.toLowerCase() === normalized);
-  if (!found) {
-    return { profile: null, error: 'No account found for that email address.' };
-  }
-  const storedPwd = state.passwords[normalized];
-  if (!storedPwd || storedPwd !== password) {
-    return { profile: null, error: 'Incorrect email or password.' };
-  }
-  if (found.is_suspended) {
-    return { profile: null, error: 'This account has been suspended by an administrator.' };
-  }
-
-  state = { ...state, currentUserId: found.id };
-  persistState();
-  return { profile: found, error: null };
-}
-
-function createLocalProfile(
+  return { profile: null, error: 'Authentication service is not configured. Local password sign-in is disabled for security.' };\n}\n\nfunction createLocalProfile(
   id: string,
   email: string,
   fullName: string,
@@ -258,62 +241,20 @@ export async function signUpWithEmail(params: {
   role: 'student' | 'teacher';
 }): Promise<{ profile: Profile | null; error: string | null }> {
   const normalized = params.email.trim().toLowerCase();
-  if (!params.fullName.trim()) {
-    return { profile: null, error: 'Please enter your full name.' };
-  }
-  if (!normalized || !normalized.includes('@')) {
-    return { profile: null, error: 'Please enter a valid email address.' };
-  }
-  if (!params.password || params.password.length < 6) {
-    return { profile: null, error: 'Password must be at least 6 characters.' };
-  }
+  if (!params.fullName.trim()) return { profile: null, error: 'Please enter your full name.' };
+  if (!normalized || !normalized.includes('@')) return { profile: null, error: 'Please enter a valid email address.' };
+  if (!params.password || params.password.length < 8) return { profile: null, error: 'Password must be at least 8 characters.' };
+  if (!isSupabaseConfigured || !supabase) return { profile: null, error: 'Authentication service is not configured. Account creation is temporarily unavailable.' };
 
-  const safeRole: 'student' | 'teacher' =
-    params.role === 'teacher' ? 'teacher' : 'student';
-
-  const existing = state.profiles.find((p) => p.email.toLowerCase() === normalized);
-  if (existing) {
-    return { profile: null, error: 'An account with this email already exists.' };
-  }
-
-  const newId = `user-${Date.now()}`;
-  if (isSupabaseConfigured && supabase) {
-    const { data, error } = await supabase.auth.signUp({
-      email: normalized,
-      password: params.password,
-      options: {
-        data: {
-          full_name: params.fullName.trim(),
-          role: safeRole,
-        },
-      },
-    });
-    if (error) {
-      return { profile: null, error: error.message };
-    }
-    const created = createLocalProfile(
-      data.user?.id || newId,
-      normalized,
-      params.fullName,
-      safeRole,
-    );
-    state = {
-      ...state,
-      currentUserId: created.id,
-      passwords: { ...state.passwords, [normalized]: params.password },
-    };
-    persistState();
-    return { profile: created, error: null };
-  }
-
-  const created = createLocalProfile(newId, normalized, params.fullName, safeRole);
-  state = {
-    ...state,
-    currentUserId: created.id,
-    passwords: { ...state.passwords, [normalized]: params.password },
-  };
-  persistState();
-  return { profile: created, error: null };
+  const { data, error } = await supabase.auth.signUp({
+    email: normalized,
+    password: params.password,
+    options: { data: { full_name: params.fullName.trim() } },
+  });
+  if (error) return { profile: null, error: error.message };
+  if (!data.user) return { profile: null, error: 'Account could not be created. Please try again.' };
+  if (!data.session) return { profile: null, error: 'Please check your email to confirm your account, then sign in.' };
+  return { profile: syncAuthenticatedProfile(data.user), error: null };
 }
 
 export async function signInWithGoogle(): Promise<{
