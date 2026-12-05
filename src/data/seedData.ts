@@ -1,0 +1,352 @@
+import type { Badge, Language, Level, Round } from '../types/database.ts';
+import { defaultTargetWpm } from '../lib/typingEngine.ts';
+
+export const SEED_LANGUAGES: Language[] = [
+  {
+    code: 'en',
+    name_english: 'English',
+    name_native: 'English',
+    direction: 'ltr',
+    flag_emoji: '🇬🇧',
+    font_family: 'Inter',
+    is_active: true,
+    sort_order: 1,
+    letters_pool: ['f', 'j', 'd', 'k', 's', 'l', 'a', ';', 'g', 'h', 'e', 'i', 'r', 'u', 't', 'y'],
+    words: [
+      'fast', 'type', 'keys', 'home', 'desk', 'code', 'word', 'play', 'star', 'jump',
+      'swift', 'focus', 'learn', 'skill', 'light', 'spark', 'craft', 'clear', 'brave', 'quiet',
+      'rhythm', 'steady', 'anchor', 'bridge', 'garden', 'stream', 'planet', 'window', 'orange', 'purple',
+    ],
+    lines: [
+      'The quick brown fox jumps over the lazy dog.',
+      'Practice steady rhythm on the home row keys.',
+      'Good posture keeps your hands relaxed and accurate.',
+      'Focus on clean keystrokes before chasing high speed.',
+      'Every daily session strengthens muscle memory.',
+      'Look at the screen and let your fingers guide you.',
+    ],
+    paragraphs: [
+      'Touch typing turns the keyboard into a natural extension of your thoughts. When each finger rests lightly on the home row, your eyes stay free to follow ideas rather than hunting for letters across the keys.',
+      'Consistency beats rushed bursts every time. Ten calm minutes of accurate practice each morning builds faster reflexes than an hour of careless hammering late at night.',
+      'Great typists read a few words ahead while their hands maintain an even cadence. Whenever a difficult combination appears, slow down slightly, hit every letter cleanly, and let your pace recover naturally.',
+    ],
+  },
+  {
+    code: 'ur',
+    name_english: 'Urdu',
+    name_native: 'اردو',
+    direction: 'rtl',
+    flag_emoji: '🇵🇰',
+    font_family: 'Noto Nastaliq Urdu',
+    is_active: true,
+    sort_order: 2,
+    letters_pool: ['ا', 'ب', 'ت', 'س', 'ج', 'د', 'ر', 'ک', 'ل', 'م', 'ن', 'و', 'ہ', 'ی', 'پ', 'ش'],
+    words: [
+      'اب', 'دل', 'سب', 'کل', 'ہم', 'تم', 'گھر', 'کتاب', 'قلم', 'صبح',
+      'شام', 'روشنی', 'محنت', 'کامیابی', 'دوست', 'پانی', 'ہوا', 'چاند', 'سورج', 'راستہ',
+    ],
+    lines: [
+      'محنت کامیابی کی کنجی ہے اور روزانہ مشق ضروری ہے۔',
+      'درست حروف پر توجہ دیں تاکہ رفتار خود بخود بڑھ جائے۔',
+      'صبح کی تازہ ہوا میں پڑھنا اور لکھنا اچھا لگتا ہے۔',
+      'علم روشنی ہے جو انسان کو آگے بڑھنے کا حوصلہ دیتی ہے۔',
+    ],
+    paragraphs: [
+      'اردو ٹائپنگ سیکھنے کے لیے سب سے پہلے حروف کی درست جگہ ذہن میں بٹھانا ضروری ہے۔ جب انگلیاں اپنی مقررہ جگہ پر آرام سے رہتی ہیں تو رفتار اور درستگی دونوں بہتر ہو جاتی ہیں۔',
+      'روزانہ تھوڑی سی مشق آپ کے ہاتھوں میں روانی پیدا کرتی ہے۔ غلطی ہونے پر گھبرانے کے بجائے سکون سے اگلا حرف دیکھیں اور متوازن رفتار کے ساتھ آگے بڑھیں۔',
+    ],
+  },
+  {
+    code: 'hi',
+    name_english: 'Hindi',
+    name_native: 'हिन्दी',
+    direction: 'ltr',
+    flag_emoji: '🇮🇳',
+    font_family: 'Noto Sans Devanagari',
+    is_active: true,
+    sort_order: 3,
+    letters_pool: ['क', 'र', 'त', 'न', 'म', 'स', 'प', 'द', 'ल', 'ज', 'ब', 'ह', 'व', 'य', 'ग', 'च'],
+    words: [
+      'कर', 'मन', 'जल', 'फल', 'घर', 'कलम', 'सफर', 'नदी', 'पवन', 'सुबह',
+      'किताब', 'मित्र', 'सागर', 'आकाश', 'सफलता', 'अभ्यास', 'ध्यान', 'प्रगति', 'सरल', 'तेज',
+    ],
+    lines: [
+      'नियमित अभ्यास से आपकी टाइपिंग गति और सटीकता बढ़ती है।',
+      'सही उंगलियों का प्रयोग करके बिना देखे लिखना आसान होता है।',
+      'धैर्य और एकाग्रता हर कौशल को मजबूत बनाती है।',
+      'हर दिन कुछ मिनट शांत मन से अभ्यास करना लाभकारी है।',
+    ],
+    paragraphs: [
+      'हिन्दी टाइपिंग में दक्षता पाने के लिए सबसे पहले मुख्य पंक्ति की कुंजियों पर उंगलियों को स्थिर रखना सीखें। जब हर उंगली अपनी तय कुंजी को पहचान लेती है तब गति अपने आप बढ़ने लगती है।',
+      'शुरुआत में शुद्धता पर ध्यान देना सबसे महत्वपूर्ण कदम है। धीरे और साफ लिखने की आदत आगे चलकर तेज और आत्मविश्वास भरी टाइपिंग का आधार बनती है।',
+    ],
+  },
+  {
+    code: 'bn',
+    name_english: 'Bengali',
+    name_native: 'বাংলা',
+    direction: 'ltr',
+    flag_emoji: '🇧🇩',
+    font_family: 'Noto Sans Bengali',
+    is_active: true,
+    sort_order: 4,
+    letters_pool: ['ক', 'র', 'ত', 'ন', 'ম', 'স', 'প', 'দ', 'ল', 'ব', 'হ', 'জ', 'গ', 'ভ', 'য', 'চ'],
+    words: [
+      'কর', 'মন', 'জল', 'ফল', 'ঘর', 'কলম', 'নদী', 'বই', 'আকাশ', 'সকাল',
+      'বন্ধু', 'সাগর', 'সফলতা', 'অভ্যাস', 'আলোক', 'স্বপ্ন', 'সুন্দর', 'সহজ', 'দ্রুত', 'ভাষা',
+    ],
+    lines: [
+      'প্রতিদিন নিয়মিত অনুশীলন করলে টাইপিং দক্ষতা দ্রুত বাড়ে।',
+      'সঠিক আঙুলের ব্যবহার নির্ভুল লেখার মূল চাবিকাঠি।',
+      'ধৈর্য ধরে অনুশীলন করলে কঠিন শব্দও সহজ হয়ে যায়।',
+      'শান্ত মনে পর্দার দিকে তাকিয়ে প্রতিটি অক্ষর লিখুন।',
+    ],
+    paragraphs: [
+      'বাংলা টাইপিং শেখার শুরুতে প্রতিটি আঙুলের নির্ধারিত অবস্থান মনে রাখা খুব জরুরি। নিয়মিত অনুশীলনের মাধ্যমে হাতের গতি স্বাভাবিক ও সাবলীল হয়ে ওঠে।',
+      'প্রথম দিকে গতির চেয়ে নির্ভুলতাকে বেশি গুরুত্ব দেওয়া উচিত। নির্ভুল লেখার অভ্যাস গড়ে উঠলে সময়ের সাথে সাথে আপনার গতি উল্লেখযোগ্যভাবে বৃদ্ধি পাবে।',
+    ],
+  },
+  {
+    code: 'ar',
+    name_english: 'Arabic',
+    name_native: 'العربية',
+    direction: 'rtl',
+    flag_emoji: '🇸🇦',
+    font_family: 'Noto Naskh Arabic',
+    is_active: true,
+    sort_order: 5,
+    letters_pool: ['ا', 'ب', 'ت', 'س', 'ن', 'م', 'ل', 'ر', 'د', 'ك', 'ي', 'ف', 'ق', 'ع', 'ح', 'ش'],
+    words: [
+      'باب', 'قلم', 'كتاب', 'نور', 'شمس', 'قمر', 'بحر', 'سماء', 'علم', 'عمل',
+      'سرعة', 'دقة', 'نجاح', 'صديق', 'طريق', 'صباح', 'مساء', 'أمل', 'فكر', 'لغة',
+    ],
+    lines: [
+      'الممارسة اليومية تزيد من سرعتك ودقتك في الكتابة.',
+      'حافظ على وضع أصابعك في صف الارتكاز بثبات وهدوء.',
+      'الدقة أولا ثم تأتي السرعة بشكل طبيعي مع التدريب.',
+      'القراءة والكتابة المنتظمة تفتح آفاقا جديدة للمعرفة.',
+    ],
+    paragraphs: [
+      'تعتمد الكتابة السريعة باللغة العربية على معرفة مواضع الحروف بدقة دون النظر إلى لوحة المفاتيح. عندما تعتاد الأصابع على المسافات بين المفاتيح تصبح الكتابة أكثر سلاسة وراحة.',
+      'خصص عشر دقائق كل يوم للتدريب الهادئ والتركيز على تجنب الأخطاء المتكررة. مع مرور الأسابيع ستلاحظ تحسنا واضحا في إيقاع يديك وثقتك أثناء الكتابة.',
+    ],
+  },
+  {
+    code: 'es',
+    name_english: 'Spanish',
+    name_native: 'Español',
+    direction: 'ltr',
+    flag_emoji: '🇪🇸',
+    font_family: 'Inter',
+    is_active: true,
+    sort_order: 6,
+    letters_pool: ['a', 's', 'd', 'f', 'j', 'k', 'l', 'e', 'i', 'o', 'r', 'n', 't', 'c', 'm', 'p'],
+    words: [
+      'sol', 'luz', 'mar', 'pan', 'casa', 'mesa', 'libro', 'carta', 'ritmo', 'clave',
+      'camino', 'tiempo', 'mente', 'fuerza', 'campo', 'verde', 'dulce', 'suave', 'tecla', 'amigo',
+    ],
+    lines: [
+      'La practica diaria mejora tu velocidad y precision al escribir.',
+      'Manten las manos relajadas sobre la fila guia del teclado.',
+      'Cada tecla presionada con calma construye memoria muscular.',
+      'Mira siempre la pantalla y confia en el ritmo de tus dedos.',
+    ],
+    paragraphs: [
+      'Escribir con todos los dedos transforma por completo tu fluidez frente al teclado. Al mantener una postura comoda y respetar la posicion de cada mano, reduces el cansancio y evitas errores frecuentes.',
+      'No busques correr desde el primer dia. Concéntrate en mantener un ritmo constante y limpio en cada palabra, y veras como la velocidad crece de forma natural.',
+    ],
+  },
+  {
+    code: 'fr',
+    name_english: 'French',
+    name_native: 'Français',
+    direction: 'ltr',
+    flag_emoji: '🇫🇷',
+    font_family: 'Inter',
+    is_active: true,
+    sort_order: 7,
+    letters_pool: ['q', 's', 'd', 'f', 'j', 'k', 'l', 'm', 'e', 'a', 'r', 't', 'i', 'o', 'u', 'n'],
+    words: [
+      'jour', 'main', 'vent', 'ciel', 'pain', 'livre', 'table', 'plume', 'calme', 'claire',
+      'matin', 'route', 'temps', 'style', 'rythme', 'touche', 'esprit', 'lettre', 'force', 'ombre',
+    ],
+    lines: [
+      'Une pratique reguliere renforce la precision de chaque doigt.',
+      'Gardez vos poignets souples au-dessus de la rangee centrale.',
+      'Regardez toujours votre ecran pour suivre le texte avec fluidite.',
+      'La patience et la constance sont les cles de la rapidite.',
+    ],
+    paragraphs: [
+      'La dactylographie permet de taper vos idees sans interrompre le fil de votre pensee. En attribuant une zone claire a chaque doigt, vos gestes deviennent plus economes et beaucoup plus surs.',
+      'Quelques minutes chaque matin suffisent pour progresser durablement. Privilegiez la nettete de frappe avant la vitesse pure afin d ancrer de bons automatismes.',
+    ],
+  },
+  {
+    code: 'de',
+    name_english: 'German',
+    name_native: 'Deutsch',
+    direction: 'ltr',
+    flag_emoji: '🇩🇪',
+    font_family: 'Inter',
+    is_active: true,
+    sort_order: 8,
+    letters_pool: ['a', 's', 'd', 'f', 'j', 'k', 'l', 'e', 'n', 'r', 'i', 't', 'u', 'h', 'g', 'm'],
+    words: [
+      'haus', 'baum', 'wind', 'licht', 'buch', 'kraft', 'ruhe', 'takt', 'taste', 'wort',
+      'fokus', 'schnell', 'klar', 'stern', 'weg', 'zeit', 'freund', 'lernen', 'hand', 'spur',
+    ],
+    lines: [
+      'Regelmaessiges Ueben steigert Tempo und Genauigkeit spuerbar.',
+      'Lass deine Finger entspannt auf der Grundreihe ruhen.',
+      'Saubere Anschlaege sind wichtiger als hastiges Tippen.',
+      'Mit klarem Rhythmus findet jede Hand sicher zur richtigen Taste.',
+    ],
+    paragraphs: [
+      'Zehnfingerschreiben verwandelt die Tastatur in ein zuverlaessiges Werkzeug fuer Schule und Beruf. Wenn jeder Finger seinen festen Bereich kennt, bleiben deine Augen ruhig auf dem Text.',
+      'Konstanz schlaegt kurze Kraftakte. Wer jeden Tag zehn Minuten sauber und aufmerksam uebt, erreicht schon nach wenigen Wochen ein hohes und stabiles Schreibtempo.',
+    ],
+  },
+  {
+    code: 'ru',
+    name_english: 'Russian',
+    name_native: 'Русский',
+    direction: 'ltr',
+    flag_emoji: '🇷🇺',
+    font_family: 'Inter',
+    is_active: true,
+    sort_order: 9,
+    letters_pool: ['а', 'о', 'в', 'л', 'ы', 'д', 'ф', 'ж', 'п', 'р', 'к', 'е', 'н', 'г', 'м', 'т'],
+    words: [
+      'дом', 'мир', 'свет', 'путь', 'слово', 'рука', 'ритм', 'книга', 'утро', 'ветер',
+      'школа', 'успех', 'мысль', 'чисто', 'быстро', 'точно', 'буква', 'строка', 'время', 'сила',
+    ],
+    lines: [
+      'Ежедневная практика делает печать уверенной и точной.',
+      'Держите пальцы легко на основной позиции клавиатуры.',
+      'Сначала добивайтесь чистоты нажатий, а затем скорости.',
+      'Ровный ритм помогает избегать случайных опечаток.',
+    ],
+    paragraphs: [
+      'Слепой метод печати помогает сосредоточиться на смысле текста, не отвлекаясь на поиск нужных клавиш. Когда каждый палец запоминает свою зону, руки движутся плавно и без лишнего напряжения.',
+      'Короткие спокойные тренировки каждый день приносят гораздо больше пользы, чем редкие длинные занятия. Следите за точностью и постепенно ускоряйте темп.',
+    ],
+  },
+  {
+    code: 'tr',
+    name_english: 'Turkish',
+    name_native: 'Türkçe',
+    direction: 'ltr',
+    flag_emoji: '🇹🇷',
+    font_family: 'Inter',
+    is_active: true,
+    sort_order: 10,
+    letters_pool: ['a', 's', 'd', 'f', 'j', 'k', 'l', 'e', 'i', 'n', 'r', 't', 'm', 'y', 'o', 'u'],
+    words: [
+      'yol', 'gun', 'ses', 'el', 'kalem', 'kitap', 'zaman', 'hiz', 'odak', 'ritim',
+      'sabah', 'yildiz', 'deniz', 'bulut', 'basari', 'dikkat', 'kelime', 'satir', 'dogru', 'guzel',
+    ],
+    lines: [
+      'Duzenli pratik yapmak yazma hizini ve dogrulugunu artirir.',
+      'Parmaklarini ana sirada rahat ve dengeli bicimde tut.',
+      'Once hatasiz yazmaya odaklan, hiz zamanla kendiliginden gelir.',
+      'Ekrana bakarak ritmini koru ve acele etmeden ilerle.',
+    ],
+    paragraphs: [
+      'On parmak yazma becerisi klavyeyi dusunmeden kullanmani saglar. Her parmak kendi gorev alanini ogrendiginde ellerin daha az yorulur ve dusuncelerini hizla yaziya dokebilirsin.',
+      'Her gun on dakikalik sakin bir alistirma bile kas hafizani guclendirir. Zorlandigin harfleri fark edip yavasca tekrarlamak kisa surede buyuk fark yaratir.',
+    ],
+  },
+  {
+    code: 'zh',
+    name_english: 'Chinese (Pinyin)',
+    name_native: '中文 Pinyin',
+    direction: 'ltr',
+    flag_emoji: '🇨🇳',
+    font_family: 'Inter',
+    is_active: true,
+    sort_order: 11,
+    letters_pool: ['a', 'o', 'e', 'i', 'u', 'n', 'g', 's', 'h', 'z', 'c', 'd', 'l', 'm', 'b', 'p'],
+    words: [
+      'nihao', 'xiexie', 'xuexi', 'kuai', 'shijian', 'pengyou', 'tiantian', 'kaixin', 'dushu', 'xiezi',
+      'zhongwen', 'pinyin', 'mingtian', 'zaoshang', 'wanshang', 'jianchi', 'nuli', 'jinbu', 'qingchu', 'wending',
+    ],
+    lines: [
+      'Meitian jianchi lianxi pinyin rang shouzhi geng linghuo.',
+      'Baochi wending de jiezou bi mangmu jiakuai geng zhongyao.',
+      'Yanjing kan zhe pingmu rang shouzhi ziran zhaodao jianwei.',
+      'Xian zhuiqiu zhunque zai manman tisheng dazi sudu.',
+    ],
+    paragraphs: [
+      'Yong pinyin lianxi mangda keyi bangzhu ni shuxi mei yige zimu jian de weizhi. Dang shouzhi fangzai jiben jianwei shang shi, zhengge dazi guocheng hui biande qingsong er you jiezou.',
+      'Meitian hua shi fenzhong zhuanzhu lianxi, jishi faxian rongyi an cuo de zimu bing fangman sudu chongfu lianxi, hen kuai jiu neng wending tigao sudu he zhunquelv.',
+    ],
+  },
+  {
+    code: 'ja',
+    name_english: 'Japanese (Romaji)',
+    name_native: '日本語 Romaji',
+    direction: 'ltr',
+    flag_emoji: '🇯🇵',
+    font_family: 'Inter',
+    is_active: true,
+    sort_order: 12,
+    letters_pool: ['a', 'i', 'u', 'e', 'o', 'k', 's', 't', 'n', 'h', 'm', 'y', 'r', 'w', 'g', 'd'],
+    words: [
+      'kaze', 'sora', 'umi', 'yama', 'hana', 'hon', 'koe', 'mizu', 'hikari', 'kokoro',
+      'ashita', 'mainichi', 'renshu', 'hayaku', 'seikaku', 'rizumu', 'kotoba', 'manabu', 'mirai', 'shizuka',
+    ],
+    lines: [
+      'Mainichi sukoshi zutsu renshu suru to yubi ga oboemasu.',
+      'Hoomu pojishon ni yubi o oite rizumu yoku uchimashou.',
+      'Hayasa yori mo mazu seikakusa o taisetsu ni shite kudasai.',
+      'Gamen o mite ochitsuite hitotsu zutsu nyuryoku shimasu.',
+    ],
+    paragraphs: [
+      'Roomaji nyuuryoku de tatchi taiping o mi ni tsukeru to kangaeta kotoba o sugu ni moji ni dekimasu. Kihon no kiichi o oboete yubi no ugoki o chiisaku tamotsu koto ga kotsu desu.',
+      'Mainichi juppun no shizuka na renshu ga tashika na seichou o umimasu. Machigae yasui kii ga areba sukoshi yukkuri uchinaoshite seikakusa o takamemashou.',
+    ],
+  },
+];
+
+export const SEED_ROUNDS: Round[] = [
+  { id: 1, round_number: 1, title: 'Home Row & Foundations', description: 'Single letters, letter drills, and short starter words.', default_target_wpm: defaultTargetWpm(1), min_stars_to_unlock_next: 15 },
+  { id: 2, round_number: 2, title: 'First Sentences', description: 'Short 1-line rhythm drills for steady finger transitions.', default_target_wpm: defaultTargetWpm(2), min_stars_to_unlock_next: 15 },
+  { id: 3, round_number: 3, title: 'Two-Line Cadence', description: 'Build smooth word-to-word flow across two full lines.', default_target_wpm: defaultTargetWpm(3), min_stars_to_unlock_next: 15 },
+  { id: 4, round_number: 4, title: 'Three-Line Focus', description: 'Extended multi-line passages testing consistency.', default_target_wpm: defaultTargetWpm(4), min_stars_to_unlock_next: 15 },
+  { id: 5, round_number: 5, title: 'Half-Paragraph Control', description: 'Cohesive sentences requiring sustained concentration.', default_target_wpm: defaultTargetWpm(5), min_stars_to_unlock_next: 15 },
+  { id: 6, round_number: 6, title: 'Medium Passages', description: '50-word blocks emphasizing zero-look accuracy.', default_target_wpm: defaultTargetWpm(6), min_stars_to_unlock_next: 15 },
+  { id: 7, round_number: 7, title: 'Full Paragraphs', description: '70-word paragraphs for natural reading-ahead speed.', default_target_wpm: defaultTargetWpm(7), min_stars_to_unlock_next: 15 },
+  { id: 8, round_number: 8, title: 'Endurance Builder', description: '90-word drills balancing stamina with crisp accuracy.', default_target_wpm: defaultTargetWpm(8), min_stars_to_unlock_next: 15 },
+  { id: 9, round_number: 9, title: 'Speed Mastery', description: '110-word challenges pushing fast muscle-memory recall.', default_target_wpm: defaultTargetWpm(9), min_stars_to_unlock_next: 15 },
+  { id: 10, round_number: 10, title: 'Grand Championship', description: '140-word mastery trials to unlock your certificate.', default_target_wpm: defaultTargetWpm(10), min_stars_to_unlock_next: 15 },
+];
+
+export const SEED_LEVELS: Level[] = Array.from({ length: 10 }, (_, rIdx) => {
+  const roundNumber = rIdx + 1;
+  return Array.from({ length: 15 }, (_, lIdx) => {
+    const levelNumber = lIdx + 1;
+    const id = rIdx * 15 + levelNumber;
+    return {
+      id,
+      round_number: roundNumber,
+      level_number: levelNumber,
+      title: `Round ${roundNumber} · Level ${levelNumber}`,
+      target_wpm: defaultTargetWpm(roundNumber) + Math.floor(lIdx / 5),
+      star_3_accuracy: 95,
+      star_2_accuracy: 90,
+      star_1_accuracy: 75,
+      word_count_override: null,
+      letter_pool_override: null,
+      is_active: true,
+    };
+  });
+}).flat();
+
+export const SEED_BADGES: Badge[] = [
+  { id: 'badge-first-steps', slug: 'first-steps', name: 'First Steps', description: 'Earn your very first star in any typing level.', icon: 'footprint', rule_type: 'total_stars', rule_threshold: 1, is_active: true },
+  { id: 'badge-100-stars', slug: '100-stars', name: 'Star Collector', description: 'Accumulate 100 total stars across your practice.', icon: 'star', rule_type: 'total_stars', rule_threshold: 100, is_active: true },
+  { id: 'badge-streak-7', slug: 'streak-7', name: 'Week Warrior', description: 'Maintain a 7-day daily typing streak.', icon: 'local_fire_department', rule_type: 'streak_days', rule_threshold: 7, is_active: true },
+  { id: 'badge-speed-demon', slug: 'speed-demon', name: 'Speed Demon', description: 'Reach 60 WPM or faster in any completed level.', icon: 'bolt', rule_type: 'wpm', rule_threshold: 60, is_active: true },
+  { id: 'badge-perfectionist', slug: 'perfectionist', name: 'Perfectionist', description: 'Finish a level with 100% keystroke accuracy.', icon: 'verified', rule_type: 'accuracy', rule_threshold: 100, is_active: true },
+  { id: 'badge-polyglot', slug: 'polyglot', name: 'Polyglot Typist', description: 'Practice typing in 3 or more distinct languages.', icon: 'translate', rule_type: 'languages_practiced', rule_threshold: 3, is_active: true },
+];
