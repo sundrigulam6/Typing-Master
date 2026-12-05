@@ -131,6 +131,29 @@ export function subscribeStore(listener: () => void): () => void {
   };
 }
 
+export function clearLocalAuthenticatedUser(): void {
+  if (state.currentUserId !== null) {
+    state = { ...state, currentUserId: null };
+    persistState();
+  }
+}
+
+export function syncAuthenticatedProfile(user: User): Profile {
+  const email = (user.email || '').trim().toLowerCase();
+  const existing = state.profiles.find((profile) => profile.id === user.id || (email && profile.email.toLowerCase() === email));
+  if (existing) {
+    const updated = { ...existing, id: user.id, email: email || existing.email, avatar_url: user.user_metadata?.avatar_url || existing.avatar_url, full_name: user.user_metadata?.full_name || user.user_metadata?.name || existing.full_name, updated_at: new Date().toISOString() };
+    state = { ...state, profiles: state.profiles.map((profile) => profile.id === existing.id ? updated : profile), currentUserId: user.id };
+    persistState();
+    return updated;
+  }
+  const profile = createLocalProfile(user.id, email, user.user_metadata?.full_name || user.user_metadata?.name || email.split('@')[0] || 'Learner', 'student');
+  profile.avatar_url = user.user_metadata?.avatar_url || null;
+  state = { ...state, currentUserId: user.id };
+  persistState();
+  return profile;
+}
+
 export function getCurrentProfile(): Profile | null {
   if (!state.currentUserId) return null;
   return state.profiles.find((p) => p.id === state.currentUserId) ?? null;
