@@ -1,18 +1,22 @@
-import React, { createContext, useContext } from 'react';
+import React, { createContext, useContext, useEffect, useState } from 'react';
 import { useAppStore } from '../hooks/useAppStore.ts';
 import {
+  clearLocalSession,
   deleteAccount,
   signInWithEmail,
   signInWithGoogle,
   signOutUser,
   signUpWithEmail,
+  restoreSupabaseUser,
   updateProfile,
 } from '../lib/appStore.ts';
 import type { Profile } from '../types/database.ts';
 import { useTheme } from './ThemeContext.tsx';
+import { isSupabaseConfigured, supabase } from '../lib/supabaseClient.ts';
 
 interface AuthContextValue {
   user: Profile | null;
+  loading: boolean;
   signIn: (email: string, password: string) => Promise<{ profile: Profile | null; error: string | null }>;
   signUp: (params: {
     email: string;
@@ -31,6 +35,45 @@ const AuthContext = createContext<AuthContextValue | null>(null);
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const store = useAppStore();
   const { setTheme } = useTheme();
+  const [loading, setLoading] = useState(isSupabaseConfigured);
+
+  useEffect(() => {
+    if (!supabase) {
+      setLoading(false);
+      return;
+    }
+
+    let active = true;
+    const restoreSession = async () => {
+      const { data, error } = await supabase.auth.getSession();
+      if (!active) return;
+      if (!error && data.session?.user) {
+        const profile = restoreSupabaseUser(data.session.user);
+        if (profile?.theme) setTheme(profile.theme);
+      } else if (!data.session) {
+        clearLocalSession();
+      }
+      setLoading(false);
+    };
+
+    void restoreSession();
+    const { data: authListener } = supabase.auth.onAuthStateChange(
+      (_event, session) => {
+        if (session?.user) {
+          const profile = restoreSupabaseUser(session.user);
+          if (profile?.theme) setTheme(profile.theme);
+        } else {
+          clearLocalSession();
+        }
+        setLoading(false);
+      },
+    );
+
+    return () => {
+      active = false;
+      authListener.subscription.unsubscribe();
+    };
+  }, [setTheme]);
   const user = store.profiles.find((p) => p.id === store.currentUserId) ?? null;
 
   const syncUserTheme = (profile: Profile | null) => {
@@ -80,6 +123,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     <AuthContext.Provider
       value={{
         user,
+        loading,
         signIn,
         signUp,
         signInGoogle,
