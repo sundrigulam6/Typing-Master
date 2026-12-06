@@ -28,7 +28,7 @@ import {
   getLanguageStars,
   isCertificateUnlocked,
 } from './typingEngine.ts';
-import { isSupabaseConfigured, siteUrl, supabase } from './supabaseClient.ts';
+import { isSupabaseConfigured, supabase } from './supabaseClient.ts';
 
 const LEGACY_STORAGE_KEY = 'typing_master_store_v1';
 const STORAGE_KEY = 'typing_master_data_v2';
