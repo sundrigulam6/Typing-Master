@@ -56,10 +56,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       }
     };
 
-    const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => {
+    const { data: listener } = supabase.auth.onAuthStateChange((event, session) => {
+      // Ignore token refreshes: reloading cloud state on every refresh could overwrite an in-flight save.
+      if (event === 'TOKEN_REFRESHED' || event === 'USER_UPDATED') return;
       // Supabase recommends keeping its auth callback synchronous; hydrate after it returns.
       window.setTimeout(() => {
-        if (active) void restore(session?.user ?? null);
+        if (!active) return;
+        if (event === 'SIGNED_OUT') void restore(null);
+        else if (event === 'SIGNED_IN' || event === 'INITIAL_SESSION') void restore(session?.user ?? null);
       }, 0);
     });
 
