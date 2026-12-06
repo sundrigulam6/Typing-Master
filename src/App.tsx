@@ -38,7 +38,8 @@ import ManageRoundsLevels from './pages/admin/ManageRoundsLevels.tsx';
 import ManageUsers from './pages/admin/ManageUsers.tsx';
 
 function RootRedirect() {
-  const { user } = useAuth();
+  const { user, loading } = useAuth();
+  if (loading) return <div className="min-h-screen flex items-center justify-center">Restoring your session…</div>;
   if (!user) return <Navigate to="/sign-in" replace />;
   if (user.role === 'admin') return <Navigate to="/admin" replace />;
   if (user.role === 'teacher') return <Navigate to="/teacher" replace />;
