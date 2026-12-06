@@ -4,7 +4,7 @@ import { KeyboardVisualizer } from '../../components/KeyboardVisualizer.tsx';
 import { useAuth } from '../../context/AuthContext.tsx';
 import { useLanguage } from '../../context/LanguageContext.tsx';
 import { useAppStore } from '../../hooks/useAppStore.ts';
-import { saveLevelResult } from '../../lib/appStore.ts';
+import { flushPendingSaves, saveLevelResult } from '../../lib/appStore.ts';
 import { playKeyClick, playLevelCompleteChime } from '../../lib/soundEffects.ts';
 import {
   calculateAccuracy,
@@ -106,7 +106,7 @@ export default function TypingPractice() {
     setTimeout(() => inputRef.current?.focus(), 50);
   };
 
-  const finishSession = (
+  const finishSession = async (
     finalCharCount: number,
     finalTotalKeys: number,
     finalCorrectKeys: number,
@@ -130,6 +130,13 @@ export default function TypingPractice() {
       errorsCount: Math.max(0, finalTotalKeys - finalCorrectKeys),
       missedKeys: finalMissed,
     });
+
+    try {
+      // Do not navigate away until the authenticated account's cloud write has settled.
+      await flushPendingSaves();
+    } catch (error) {
+      console.error('Typing result cloud save needs retry:', error);
+    }
 
     if (soundEnabled) {
       playLevelCompleteChime(result.session.stars_earned >= 1);
