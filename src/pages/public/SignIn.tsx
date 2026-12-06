@@ -15,6 +15,7 @@ export default function SignIn() {
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  const [googleSubmitting, setGoogleSubmitting] = useState(false);
 
   const redirectForRole = (role: string) => {
     if (role === 'admin') navigate('/admin', { replace: true });
@@ -36,14 +37,25 @@ export default function SignIn() {
   };
 
   const handleGoogle = async () => {
+    if (googleSubmitting) return;
     setError(null);
-    const res = await signInGoogle();
-    if (res.error) {
-      setError(res.error);
-      return;
-    }
-    if (res.profile) {
-      redirectForRole(res.profile.role);
+    setGoogleSubmitting(true);
+    try {
+      const res = await signInGoogle();
+      if (res.error) {
+        setError(res.error);
+        setGoogleSubmitting(false);
+        return;
+      }
+      if (res.profile) {
+        redirectForRole(res.profile.role);
+        return;
+      }
+      // Supabase normally navigates to Google automatically. Keep the button
+      // disabled while that navigation is starting.
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Google sign-in could not start. Please try again.');
+      setGoogleSubmitting(false);
     }
   };
 
@@ -130,10 +142,12 @@ export default function SignIn() {
             <button
               type="button"
               onClick={handleGoogle}
+              disabled={googleSubmitting}
+              aria-busy={googleSubmitting}
               className="w-full flex items-center justify-center gap-2.5 px-4 py-2.5 rounded-md border border-light-border dark:border-dark-border bg-light-surface dark:bg-dark-surface-alt hover:bg-light-surface-alt dark:hover:bg-dark-border/40 text-label-lg transition-colors"
             >
               <span className="material-symbols-outlined text-[20px] text-primary">account_circle</span>
-              <span>{t.auth.continueGoogle}</span>
+              <span>{googleSubmitting ? 'Connecting to Google…' : t.auth.continueGoogle}</span>
             </button>
 
             <div className="relative flex items-center py-1">
@@ -197,6 +211,10 @@ export default function SignIn() {
               </Link>
             </p>
           </div>
+          <footer className="flex justify-center gap-5 text-body-sm text-light-text-secondary dark:text-dark-text-secondary">
+            <Link className="hover:text-primary underline-offset-4 hover:underline" to="/privacy-policy">Privacy Policy</Link>
+            <Link className="hover:text-primary underline-offset-4 hover:underline" to="/terms">Terms of Service</Link>
+          </footer>
         </div>
       </div>
     </div>

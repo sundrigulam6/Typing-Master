@@ -1,0 +1,33 @@
+import { Link } from 'react-router-dom';
+
+const sections = [
+  { title: '1. About the service', body: 'Typing Master provides browser-based typing practice and learning features, including language lessons, levels, practice feedback, progress tracking and, where available, classroom, leaderboard, badge and certificate features. Features may change, be added or be discontinued as the service develops.' },
+  { title: '2. Eligibility and accounts', body: 'You must be able to lawfully agree to these Terms to use the service. If you are under the age of majority where you live, use the service with the involvement and permission of a parent, guardian or authorized educator. You are responsible for keeping access to your email account and devices secure and for activity carried out through your account.' },
+  { title: '3. Sign-in and saved progress', body: 'You may sign in using supported authentication methods, including Google when available. You must provide accurate information and use an email account you are authorized to access. Progress is associated with the signed-in account. Signing out does not erase cloud-saved progress; signing back in with the same account is intended to restore it. A different account has separate progress. Do not attempt to access another person’s account or data.' },
+  { title: '4. Acceptable use', body: 'Use Typing Master lawfully and respectfully. Do not misuse, disrupt, probe or attempt to compromise the website, authentication, database or other users’ accounts. Do not upload or submit unlawful, harmful, infringing or misleading content, interfere with classroom activities, or use the service to violate another person’s rights.' },
+  { title: '5. Educational results and certificates', body: 'Typing exercises, scores, words-per-minute estimates, rankings and certificates are provided for practice, motivation and educational tracking. They are not a guarantee of typing proficiency, academic credit, employment qualification or independently verified certification. Results may depend on device, keyboard, language and practice conditions.' },
+  { title: '6. Intellectual property', body: 'The Typing Master website, its design, software, branding and original learning materials are owned by or licensed to the service operator and are protected by applicable intellectual-property laws. You may use the service for personal or authorized educational purposes. You may not copy, resell, redistribute or commercially exploit the service or its materials without permission, except where the law allows.' },
+  { title: '7. Third-party services', body: 'Some functions depend on third-party services such as Google, Supabase and Cloudflare. Their services may be governed by separate terms and may occasionally be unavailable or change. Typing Master is not responsible for third-party services outside its control.' },
+  { title: '8. Availability and disclaimers', body: 'The service is provided on an “as available” basis. We work to keep it reliable but do not promise uninterrupted, error-free or permanently available operation, or that all progress can be recovered in every circumstance. To the extent permitted by law, we disclaim implied warranties relating to the service.' },
+  { title: '9. Suspension and termination', body: 'We may restrict or suspend access where reasonably necessary to protect users, the service or comply with law, including in response to misuse or security concerns. You may stop using the service at any time. For account-data requests, contact us using the details below.' },
+  { title: '10. Changes and governing law', body: 'We may update these Terms as the service evolves. Updated Terms will be posted on this page with a revised effective date. Any mandatory rights under the laws applicable to you remain unaffected. Disputes will be handled under applicable law and the jurisdiction of the competent courts.' },
+];
+
+export default function TermsOfService() {
+  return (
+    <main className="min-h-screen bg-light-bg dark:bg-dark-bg text-light-text-primary dark:text-dark-text-primary">
+      <header className="border-b border-light-border dark:border-dark-border bg-light-surface dark:bg-dark-surface">
+        <div className="max-w-5xl mx-auto px-4 sm:px-6 py-4 flex items-center justify-between">
+          <Link to="/sign-in" className="flex items-center gap-2 font-bold text-title-lg"><span className="material-symbols-outlined text-primary">keyboard</span>Typing Master</Link>
+          <nav className="flex items-center gap-4 text-body-sm"><Link className="hover:text-primary" to="/privacy-policy">Privacy</Link><Link className="text-primary font-semibold" to="/terms">Terms</Link><Link className="hover:text-primary" to="/sign-in">Sign in</Link></nav>
+        </div>
+      </header>
+      <article className="max-w-3xl mx-auto px-4 sm:px-6 py-10 sm:py-14">
+        <div className="mb-8"><p className="text-label-sm uppercase tracking-widest text-primary mb-2">Typing Master · Legal</p><h1 className="text-headline-lg sm:text-display-lg font-bold mb-3">Terms of Service</h1><p className="text-body-sm text-light-text-secondary dark:text-dark-text-secondary">Effective date: December 6, 2026</p><p className="mt-5 text-body-md text-light-text-secondary dark:text-dark-text-secondary">These Terms explain the conditions for accessing and using Typing Master. By using the service, you agree to these Terms.</p></div>
+        <div className="space-y-7">{sections.map((section) => <section key={section.title} className="space-y-2"><h2 className="text-title-lg font-bold">{section.title}</h2><p className="text-body-md leading-7 text-light-text-secondary dark:text-dark-text-secondary">{section.body}</p></section>)}</div>
+        <section className="mt-9 p-5 rounded-xl border border-light-border dark:border-dark-border bg-light-surface dark:bg-dark-surface"><h2 className="text-title-lg font-bold mb-2">Contact</h2><p className="text-body-md text-light-text-secondary dark:text-dark-text-secondary">Questions about these Terms? Contact the Typing Master team at <a className="text-primary underline" href="mailto:sundrigulam6@gmail.com">sundrigulam6@gmail.com</a>.</p></section>
+        <footer className="mt-10 pt-5 border-t border-light-border dark:border-dark-border text-body-sm text-light-text-secondary dark:text-dark-text-secondary flex flex-wrap gap-4"><Link className="hover:text-primary" to="/privacy-policy">Privacy Policy</Link><Link className="hover:text-primary" to="/terms">Terms of Service</Link><span>© {new Date().getFullYear()} Typing Master</span></footer>
+      </article>
+    </main>
+  );
+}

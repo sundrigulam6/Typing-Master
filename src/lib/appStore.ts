@@ -1,3 +1,4 @@
+import type { User } from '@supabase/supabase-js';
 import {
   SEED_BADGES,
   SEED_LANGUAGES,
@@ -35,7 +36,6 @@ const STORAGE_KEY = 'typing_master_data_v2';
 export interface AppDatabaseState {
   currentUserId: string | null;
   profiles: Profile[];
-  passwords: Record<string, string>;
   languages: Language[];
   rounds: Round[];
   levels: Level[];
@@ -53,7 +53,6 @@ function createInitialState(): AppDatabaseState {
   return {
     currentUserId: null,
     profiles: [],
-    passwords: {},
     languages: structuredClone(SEED_LANGUAGES),
     rounds: structuredClone(SEED_ROUNDS),
     levels: structuredClone(SEED_LEVELS),
@@ -72,52 +71,39 @@ let state: AppDatabaseState = loadState();
 const listeners = new Set<() => void>();
 
 function loadState(): AppDatabaseState {
-  if (typeof window === 'undefined') {
-    return createInitialState();
-  }
+  if (typeof window === 'undefined') return createInitialState();
   try {
-    // Purge legacy seeded key if present
     if (window.localStorage.getItem(LEGACY_STORAGE_KEY) !== null) {
       window.localStorage.removeItem(LEGACY_STORAGE_KEY);
     }
-    const raw = window.localStorage.getItem(STORAGE_KEY);
-    if (!raw) {
-      const fresh = createInitialState();
-      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(fresh));
-      return fresh;
-    }
-    const parsed = JSON.parse(raw) as Partial<AppDatabaseState>;
-    const fallback = createInitialState();
-    return {
-      currentUserId: parsed.currentUserId ?? null,
-      profiles: parsed.profiles ?? [],
-      passwords: parsed.passwords ?? {},
-      languages: parsed.languages?.length ? parsed.languages : fallback.languages,
-      rounds: parsed.rounds?.length ? parsed.rounds : fallback.rounds,
-      levels: parsed.levels?.length ? parsed.levels : fallback.levels,
-      progress: parsed.progress ?? [],
-      sessions: parsed.sessions ?? [],
-      streaks: parsed.streaks ?? {},
-      badges: parsed.badges?.length ? parsed.badges : fallback.badges,
-      userBadges: parsed.userBadges ?? [],
-      classes: parsed.classes ?? [],
-      classMembers: parsed.classMembers ?? [],
-      certificates: parsed.certificates ?? [],
-    };
+    // Never hydrate the old shared browser store: it could mix different Gmail accounts.
+    return createInitialState();
   } catch {
     return createInitialState();
   }
 }
 
+let remoteWriteQueue: Promise<unknown> = Promise.resolve();
+
 function persistState() {
-  if (typeof window !== 'undefined') {
+  if (typeof window !== 'undefined' && state.currentUserId) {
     try {
-      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      window.localStorage.setItem(`${STORAGE_KEY}:${state.currentUserId}`, JSON.stringify(state));
     } catch {
-      // Ignore quota exceeded
+      // Browser cache is best-effort; the authenticated database row is authoritative.
     }
   }
   listeners.forEach((fn) => fn());
+  const userId = state.currentUserId;
+  if (userId && supabase) {
+    const snapshot = structuredClone(state);
+    remoteWriteQueue = remoteWriteQueue.then(async () => {
+      const { error } = await supabase!
+        .from('user_app_state')
+        .upsert({ user_id: userId, state: snapshot, updated_at: new Date().toISOString() }, { onConflict: 'user_id' });
+      if (error) console.error('Could not sync Typing Master progress:', error.message);
+    }).catch((error) => console.error('Typing Master sync failed:', error));
+  }
 }
 
 export function getStoreSnapshot(): AppDatabaseState {
@@ -129,6 +115,110 @@ export function subscribeStore(listener: () => void): () => void {
   return () => {
     listeners.delete(listener);
   };
+}
+
+export function clearLocalAuthenticatedUser(): void {
+  // Keep the per-user cache and cloud record, but clear the in-memory account completely.
+  state = createInitialState();
+  persistState();
+}
+
+export async function syncAuthenticatedProfile(user: User): Promise<Profile> {
+  const userId = user.id;
+  const email = (user.email || '').trim().toLowerCase();
+  const fallback = createInitialState();
+  const profile: Profile = {
+    id: userId,
+    email,
+    full_name: String(user.user_metadata?.full_name || user.user_metadata?.name || email.split('@')[0] || 'Learner'),
+    avatar_url: String(user.user_metadata?.avatar_url || '') || null,
+    role: 'student',
+    ui_language: 'en',
+    active_language: 'en',
+    theme: 'light',
+    sound_enabled: true,
+    show_keyboard: true,
+    show_finger_guide: true,
+    keyboard_layout: 'qwerty',
+    is_suspended: false,
+    created_at: new Date().toISOString(),
+    updated_at: new Date().toISOString(),
+  };
+
+  // Switch to a clean in-memory state before loading this identity's own saved data.
+  state = { ...fallback, currentUserId: userId, profiles: [profile] };
+  let saved: Partial<AppDatabaseState> | null = null;
+
+  if (supabase) {
+    const { data, error } = await supabase
+      .from('user_app_state')
+      .select('state')
+      .eq('user_id', userId)
+      .maybeSingle();
+    if (error) console.error('Could not load saved Typing Master progress:', error.message);
+    else if (data?.state && typeof data.state === 'object') saved = data.state as Partial<AppDatabaseState>;
+  }
+
+  // If cloud state does not exist, only consult a cache named for this exact Supabase UID.
+  if (!saved && typeof window !== 'undefined') {
+    try {
+      const raw = window.localStorage.getItem(`${STORAGE_KEY}:${userId}`);
+      if (raw) saved = JSON.parse(raw) as Partial<AppDatabaseState>;
+    } catch {
+      saved = null;
+    }
+  }
+
+  // One-time, email-matched migration from the former shared browser store.
+  // Only records owned by the exact authenticated email are imported; other accounts are ignored.
+  if (!saved && typeof window !== 'undefined') {
+    try {
+      const raw = window.localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const legacy = JSON.parse(raw) as Partial<AppDatabaseState>;
+        const legacyProfile = legacy.profiles?.find((p) => p.email.trim().toLowerCase() === email);
+        if (legacyProfile) {
+          const oldId = legacyProfile.id;
+          const migratedProfile = { ...legacyProfile, id: userId, email, role: 'student' as const, is_suspended: false };
+          saved = {
+            ...legacy,
+            profiles: [migratedProfile],
+            progress: (legacy.progress ?? []).filter((p) => p.user_id === oldId).map((p) => ({ ...p, user_id: userId, id: p.id.replace(oldId, userId) })),
+            sessions: (legacy.sessions ?? []).filter((s) => s.user_id === oldId).map((s) => ({ ...s, user_id: userId })),
+            streaks: legacy.streaks?.[oldId] ? { [userId]: { ...legacy.streaks[oldId], user_id: userId } } : {},
+            userBadges: (legacy.userBadges ?? []).filter((b) => b.user_id === oldId).map((b) => ({ ...b, user_id: userId, id: b.id.replace(oldId, userId) })),
+            classes: (legacy.classes ?? []).filter((room) => room.teacher_id === oldId).map((room) => ({ ...room, teacher_id: userId })),
+            classMembers: (legacy.classMembers ?? []).filter((member) => member.student_id === oldId).map((member) => ({ ...member, student_id: userId })),
+            certificates: (legacy.certificates ?? []).filter((cert) => cert.user_id === oldId).map((cert) => ({ ...cert, user_id: userId })),
+          };
+        }
+      }
+    } catch {
+      saved = null;
+    }
+  }
+
+  const merged: AppDatabaseState = {
+    ...fallback,
+    ...saved,
+    currentUserId: userId,
+    profiles: [{ ...(saved?.profiles?.find((p) => p.id === userId) ?? profile), id: userId, email, role: 'student', is_suspended: false }],
+    languages: saved?.languages?.length ? saved.languages : fallback.languages,
+    rounds: saved?.rounds?.length ? saved.rounds : fallback.rounds,
+    levels: saved?.levels?.length ? saved.levels : fallback.levels,
+    progress: (saved?.progress ?? []).filter((p) => p.user_id === userId),
+    sessions: (saved?.sessions ?? []).filter((s) => s.user_id === userId),
+    streaks: saved?.streaks?.[userId] ? { [userId]: saved.streaks[userId] } : {},
+    badges: saved?.badges?.length ? saved.badges : fallback.badges,
+    userBadges: (saved?.userBadges ?? []).filter((b) => b.user_id === userId),
+    // Teacher/classroom records are retained only when owned by this authenticated user.
+    classes: (saved?.classes ?? []).filter((room) => room.teacher_id === userId),
+    classMembers: (saved?.classMembers ?? []).filter((member) => member.student_id === userId),
+    certificates: (saved?.certificates ?? []).filter((cert) => cert.user_id === userId),
+  };
+  state = merged;
+  persistState();
+  return state.profiles[0];
 }
 
 export function getCurrentProfile(): Profile | null {
@@ -157,37 +247,12 @@ export async function signInWithEmail(
       return { profile: null, error: error.message };
     }
     if (data.user) {
-      let existing = state.profiles.find((p) => p.email.toLowerCase() === normalized);
-      if (!existing) {
-        const metaRole = data.user.user_metadata?.role === 'teacher' ? 'teacher' : 'student';
-        existing = createLocalProfile(
-          data.user.id,
-          normalized,
-          (data.user.user_metadata?.full_name as string) || normalized.split('@')[0],
-          metaRole,
-        );
-      }
-      state = { ...state, currentUserId: existing.id };
-      persistState();
-      return { profile: existing, error: null };
+      const profile = await syncAuthenticatedProfile(data.user);
+      return { profile, error: null };
     }
   }
 
-  const found = state.profiles.find((p) => p.email.toLowerCase() === normalized);
-  if (!found) {
-    return { profile: null, error: 'No account found for that email address.' };
-  }
-  const storedPwd = state.passwords[normalized];
-  if (!storedPwd || storedPwd !== password) {
-    return { profile: null, error: 'Incorrect email or password.' };
-  }
-  if (found.is_suspended) {
-    return { profile: null, error: 'This account has been suspended by an administrator.' };
-  }
-
-  state = { ...state, currentUserId: found.id };
-  persistState();
-  return { profile: found, error: null };
+  return { profile: null, error: 'Authentication service is not configured. Local password sign-in is disabled for security.' };
 }
 
 function createLocalProfile(
@@ -235,62 +300,20 @@ export async function signUpWithEmail(params: {
   role: 'student' | 'teacher';
 }): Promise<{ profile: Profile | null; error: string | null }> {
   const normalized = params.email.trim().toLowerCase();
-  if (!params.fullName.trim()) {
-    return { profile: null, error: 'Please enter your full name.' };
-  }
-  if (!normalized || !normalized.includes('@')) {
-    return { profile: null, error: 'Please enter a valid email address.' };
-  }
-  if (!params.password || params.password.length < 6) {
-    return { profile: null, error: 'Password must be at least 6 characters.' };
-  }
+  if (!params.fullName.trim()) return { profile: null, error: 'Please enter your full name.' };
+  if (!normalized || !normalized.includes('@')) return { profile: null, error: 'Please enter a valid email address.' };
+  if (!params.password || params.password.length < 8) return { profile: null, error: 'Password must be at least 8 characters.' };
+  if (!isSupabaseConfigured || !supabase) return { profile: null, error: 'Authentication service is not configured. Account creation is temporarily unavailable.' };
 
-  const safeRole: 'student' | 'teacher' =
-    params.role === 'teacher' ? 'teacher' : 'student';
-
-  const existing = state.profiles.find((p) => p.email.toLowerCase() === normalized);
-  if (existing) {
-    return { profile: null, error: 'An account with this email already exists.' };
-  }
-
-  const newId = `user-${Date.now()}`;
-  if (isSupabaseConfigured && supabase) {
-    const { data, error } = await supabase.auth.signUp({
-      email: normalized,
-      password: params.password,
-      options: {
-        data: {
-          full_name: params.fullName.trim(),
-          role: safeRole,
-        },
-      },
-    });
-    if (error) {
-      return { profile: null, error: error.message };
-    }
-    const created = createLocalProfile(
-      data.user?.id || newId,
-      normalized,
-      params.fullName,
-      safeRole,
-    );
-    state = {
-      ...state,
-      currentUserId: created.id,
-      passwords: { ...state.passwords, [normalized]: params.password },
-    };
-    persistState();
-    return { profile: created, error: null };
-  }
-
-  const created = createLocalProfile(newId, normalized, params.fullName, safeRole);
-  state = {
-    ...state,
-    currentUserId: created.id,
-    passwords: { ...state.passwords, [normalized]: params.password },
-  };
-  persistState();
-  return { profile: created, error: null };
+  const { data, error } = await supabase.auth.signUp({
+    email: normalized,
+    password: params.password,
+    options: { data: { full_name: params.fullName.trim() } },
+  });
+  if (error) return { profile: null, error: error.message };
+  if (!data.user) return { profile: null, error: 'Account could not be created. Please try again.' };
+  if (!data.session) return { profile: null, error: 'Please check your email to confirm your account, then sign in.' };
+  return { profile: await syncAuthenticatedProfile(data.user), error: null };
 }
 
 export async function signInWithGoogle(): Promise<{
@@ -304,8 +327,9 @@ export async function signInWithGoogle(): Promise<{
         'Google Sign-In requires Supabase configuration (VITE_SUPABASE_URL, VITE_SUPABASE_ANON_KEY, VITE_SITE_URL). Please create an account with email and password or configure Supabase.',
     };
   }
-  const baseUrl = siteUrl || window.location.origin;
-  const redirectTo = `${baseUrl}/dashboard`;
+  // Always return to the canonical deployed site, including when the button is
+  // clicked from a Cloudflare preview URL that is not in Supabase's allow-list.
+  const redirectTo = new URL('/dashboard', siteUrl).toString();
   const { error } = await supabase.auth.signInWithOAuth({
     provider: 'google',
     options: { redirectTo },
@@ -318,9 +342,11 @@ export async function signInWithGoogle(): Promise<{
 
 export async function signOutUser(): Promise<void> {
   if (isSupabaseConfigured && supabase) {
-    await supabase.auth.signOut().catch(() => {});
+    const { error } = await supabase.auth.signOut();
+    if (error) console.error('Sign out request failed:', error.message);
   }
-  state = { ...state, currentUserId: null };
+  // Clear the in-memory account so the next Gmail can never see this user's data.
+  state = createInitialState();
   persistState();
 }
 
@@ -357,15 +383,10 @@ export function updateProfile(
 
 export function deleteAccount(userId: string): void {
   const target = state.profiles.find((p) => p.id === userId);
-  const nextPasswords = { ...state.passwords };
-  if (target) {
-    delete nextPasswords[target.email.toLowerCase()];
-  }
   state = {
     ...state,
     currentUserId: state.currentUserId === userId ? null : state.currentUserId,
     profiles: state.profiles.filter((p) => p.id !== userId),
-    passwords: nextPasswords,
     progress: state.progress.filter((p) => p.user_id !== userId),
     sessions: state.sessions.filter((s) => s.user_id !== userId),
     userBadges: state.userBadges.filter((ub) => ub.user_id !== userId),
