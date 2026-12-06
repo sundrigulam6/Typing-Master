@@ -192,16 +192,6 @@ export default function StudentDashboard() {
                 <span className="material-symbols-outlined text-[18px]">chevron_right</span>
               </Link>
               <Link
-                to="/join-class"
-                className="flex items-center justify-between p-3 rounded-md bg-light-surface-alt dark:bg-dark-surface-alt hover:border-primary border border-transparent transition-colors"
-              >
-                <div className="flex items-center gap-2.5">
-                  <span className="material-symbols-outlined text-secondary">group_add</span>
-                  <span className="text-label-lg">{t.dashboard.joinClassroom}</span>
-                </div>
-                <span className="material-symbols-outlined text-[18px]">chevron_right</span>
-              </Link>
-              <Link
                 to="/certificate"
                 className="flex items-center justify-between p-3 rounded-md bg-light-surface-alt dark:bg-dark-surface-alt hover:border-primary border border-transparent transition-colors"
               >

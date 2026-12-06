@@ -53,13 +53,7 @@ function BaseShell({
       <aside className="hidden lg:flex lg:flex-col lg:w-60 lg:shrink-0 lg:sticky lg:top-0 lg:h-screen bg-light-surface dark:bg-dark-surface border-e border-light-border dark:border-dark-border z-30">
         <div className="p-lg border-b border-light-border dark:border-dark-border flex items-center justify-between gap-sm">
           <Link
-            to={
-              user?.role === 'admin'
-                ? '/admin'
-                : user?.role === 'teacher'
-                  ? '/teacher'
-                  : '/dashboard'
-            }
+            to="/dashboard"
             className="flex items-center gap-2.5 min-w-0"
           >
             <div className="w-9 h-9 rounded-md bg-primary text-on-primary flex items-center justify-center shrink-0">
@@ -266,16 +260,13 @@ export function StudentShell({ children }: { children: React.ReactNode }) {
   const navItems: NavItem[] = [
     { to: '/dashboard', label: t.nav.dashboard, icon: 'dashboard', end: true },
     { to: '/rounds', label: t.nav.rounds, icon: 'map' },
-    { to: '/leaderboard', label: t.nav.leaderboard, icon: 'leaderboard' },
     { to: '/badges', label: t.nav.badges, icon: 'military_tech' },
     { to: '/certificate', label: t.nav.certificate, icon: 'workspace_premium' },
-    { to: '/join-class', label: t.nav.joinClass, icon: 'group_add' },
     { to: '/profile', label: t.nav.profile, icon: 'person' },
   ];
   const mobileTabs: NavItem[] = [
     { to: '/dashboard', label: t.nav.dashboard, icon: 'dashboard', end: true },
     { to: '/rounds', label: t.nav.rounds, icon: 'map' },
-    { to: '/leaderboard', label: t.nav.leaderboard, icon: 'leaderboard' },
     { to: '/badges', label: t.nav.badges, icon: 'military_tech' },
     { to: '/profile', label: t.nav.profile, icon: 'person' },
   ];

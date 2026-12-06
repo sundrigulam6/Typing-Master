@@ -17,11 +17,7 @@ export default function SignIn() {
   const [submitting, setSubmitting] = useState(false);
   const [googleSubmitting, setGoogleSubmitting] = useState(false);
 
-  const redirectForRole = (role: string) => {
-    if (role === 'admin') navigate('/admin', { replace: true });
-    else if (role === 'teacher') navigate('/teacher', { replace: true });
-    else navigate('/languages', { replace: true });
-  };
+  const redirectForRole = () => navigate('/dashboard', { replace: true });
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
@@ -33,7 +29,7 @@ export default function SignIn() {
       setError(res.error || 'Sign in failed.');
       return;
     }
-    redirectForRole(res.profile.role);
+    redirectForRole();
   };
 
   const handleGoogle = async () => {
@@ -48,7 +44,7 @@ export default function SignIn() {
         return;
       }
       if (res.profile) {
-        redirectForRole(res.profile.role);
+        redirectForRole();
         return;
       }
       // Supabase normally navigates to Google automatically. Keep the button
@@ -74,7 +70,7 @@ export default function SignIn() {
           <h1 className="text-display-lg leading-tight font-bold">{t.tagline}</h1>
           <p className="text-body-lg text-blue-100">
             Practice across 12 languages with 10 structured rounds, 150 progressive levels, live
-            WPM feedback, daily streaks, and classroom tracking.
+            WPM feedback, personal progress, and daily achievements.
           </p>
           <div className="grid grid-cols-3 gap-4 pt-4">
             <div className="p-4 rounded-lg bg-white/10">
@@ -93,7 +89,7 @@ export default function SignIn() {
         </div>
 
         <div className="text-body-sm text-blue-100 relative z-10">
-          Touch Typing Curriculum · Student · Teacher · Admin
+          Touch Typing Curriculum · Student Learning
         </div>
       </div>
 
