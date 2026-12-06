@@ -169,6 +169,35 @@ export async function syncAuthenticatedProfile(user: User): Promise<Profile> {
     }
   }
 
+  // One-time, email-matched migration from the former shared browser store.
+  // Only records owned by the exact authenticated email are imported; other accounts are ignored.
+  if (!saved && typeof window !== 'undefined') {
+    try {
+      const raw = window.localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const legacy = JSON.parse(raw) as Partial<AppDatabaseState>;
+        const legacyProfile = legacy.profiles?.find((p) => p.email.trim().toLowerCase() === email);
+        if (legacyProfile) {
+          const oldId = legacyProfile.id;
+          const migratedProfile = { ...legacyProfile, id: userId, email, role: 'student' as const, is_suspended: false };
+          saved = {
+            ...legacy,
+            profiles: [migratedProfile],
+            progress: (legacy.progress ?? []).filter((p) => p.user_id === oldId).map((p) => ({ ...p, user_id: userId, id: p.id.replace(oldId, userId) })),
+            sessions: (legacy.sessions ?? []).filter((s) => s.user_id === oldId).map((s) => ({ ...s, user_id: userId })),
+            streaks: legacy.streaks?.[oldId] ? { [userId]: { ...legacy.streaks[oldId], user_id: userId } } : {},
+            userBadges: (legacy.userBadges ?? []).filter((b) => b.user_id === oldId).map((b) => ({ ...b, user_id: userId, id: b.id.replace(oldId, userId) })),
+            classes: (legacy.classes ?? []).filter((room) => room.teacher_id === oldId).map((room) => ({ ...room, teacher_id: userId })),
+            classMembers: (legacy.classMembers ?? []).filter((member) => member.student_id === oldId).map((member) => ({ ...member, student_id: userId })),
+            certificates: (legacy.certificates ?? []).filter((cert) => cert.user_id === oldId).map((cert) => ({ ...cert, user_id: userId })),
+          };
+        }
+      }
+    } catch {
+      saved = null;
+    }
+  }
+
   const merged: AppDatabaseState = {
     ...fallback,
     ...saved,
