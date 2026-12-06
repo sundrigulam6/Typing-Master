@@ -59,6 +59,7 @@ export default function App() {
               <Route path="/" element={<RootRedirect />} />
               <Route path="/sign-in" element={<SignIn />} />
               <Route path="/sign-up" element={<SignUp />} />
+              <Route path="/privacy" element={<PrivacyPolicy />} />
               <Route path="/privacy-policy" element={<PrivacyPolicy />} />
               <Route path="/terms" element={<TermsOfService />} />
               <Route path="/forgot-password" element={<ForgotPassword />} />
