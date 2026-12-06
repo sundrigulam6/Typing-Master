@@ -267,8 +267,15 @@ export async function signInWithEmail(
       return { profile: null, error: error.message };
     }
     if (data.user) {
-      const profile = await syncAuthenticatedProfile(data.user);
-      return { profile, error: null };
+      try {
+        const profile = await syncAuthenticatedProfile(data.user);
+        return { profile, error: null };
+      } catch (restoreError) {
+        return {
+          profile: null,
+          error: restoreError instanceof Error ? restoreError.message : 'Could not restore your saved progress. Please try again.',
+        };
+      }
     }
   }
 
@@ -333,7 +340,14 @@ export async function signUpWithEmail(params: {
   if (error) return { profile: null, error: error.message };
   if (!data.user) return { profile: null, error: 'Account could not be created. Please try again.' };
   if (!data.session) return { profile: null, error: 'Please check your email to confirm your account, then sign in.' };
-  return { profile: await syncAuthenticatedProfile(data.user), error: null };
+  try {
+    return { profile: await syncAuthenticatedProfile(data.user), error: null };
+  } catch (restoreError) {
+    return {
+      profile: null,
+      error: restoreError instanceof Error ? restoreError.message : 'Account created, but saved data could not be loaded. Please sign in again.',
+    };
+  }
 }
 
 export async function signInWithGoogle(): Promise<{
