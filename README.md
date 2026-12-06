@@ -20,3 +20,12 @@ Student-focused multi-language touch typing practice platform supporting 12 lang
    ```bash
    npm run build
    ```
+
+## Quality checks
+
+Run the TypeScript check and production build before deploying:
+
+```bash
+npm run lint
+npm run build
+```
