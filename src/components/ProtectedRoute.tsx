@@ -10,8 +10,12 @@ export function ProtectedRoute({
   children: React.ReactNode;
   allowedRoles?: UserRole[];
 }) {
-  const { user } = useAuth();
+  const { user, loading } = useAuth();
   const location = useLocation();
+
+  if (loading) {
+    return <div className="min-h-screen flex items-center justify-center text-light-text-secondary dark:text-dark-text-secondary">Restoring your session…</div>;
+  }
 
   if (!user) {
     return <Navigate to="/sign-in" state={{ from: location.pathname }} replace />;
