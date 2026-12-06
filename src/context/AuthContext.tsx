@@ -47,6 +47,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         if (active && currentRevision === revision) setLoading(false);
         return;
       }
+      clearLocalAuthenticatedUser();
+      if (active) setLoading(true);
       try {
         await syncAuthenticatedProfile(sessionUser);
       } catch (error) {
