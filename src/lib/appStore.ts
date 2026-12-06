@@ -352,7 +352,10 @@ export async function signInWithGoogle(): Promise<{
   const redirectTo = new URL('/dashboard', siteUrl).toString();
   const { error } = await supabase.auth.signInWithOAuth({
     provider: 'google',
-    options: { redirectTo },
+    options: {
+      redirectTo,
+      queryParams: { prompt: 'select_account' },
+    },
   });
   if (error) {
     return { profile: null, error: error.message };
