@@ -17,11 +17,7 @@ export default function SignIn() {
   const [submitting, setSubmitting] = useState(false);
   const [googleSubmitting, setGoogleSubmitting] = useState(false);
 
-  const redirectForRole = (role: string) => {
-    if (role === 'admin') navigate('/admin', { replace: true });
-    else if (role === 'teacher') navigate('/teacher', { replace: true });
-    else navigate('/dashboard', { replace: true });
-  };
+  const redirectForRole = () => navigate('/dashboard', { replace: true });
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
@@ -33,7 +29,7 @@ export default function SignIn() {
       setError(res.error || 'Sign in failed.');
       return;
     }
-    redirectForRole(res.profile.role);
+    redirectForRole();
   };
 
   const handleGoogle = async () => {
