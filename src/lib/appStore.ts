@@ -173,7 +173,7 @@ export async function syncAuthenticatedProfile(user: User): Promise<Profile> {
     ...fallback,
     ...saved,
     currentUserId: userId,
-    profiles: [saved?.profiles?.find((p) => p.id === userId) ?? profile],
+    profiles: [{ ...(saved?.profiles?.find((p) => p.id === userId) ?? profile), id: userId, email, role: 'student', is_suspended: false }],
     languages: saved?.languages?.length ? saved.languages : fallback.languages,
     rounds: saved?.rounds?.length ? saved.rounds : fallback.rounds,
     levels: saved?.levels?.length ? saved.levels : fallback.levels,
@@ -312,9 +312,11 @@ export async function signInWithGoogle(): Promise<{
 
 export async function signOutUser(): Promise<void> {
   if (isSupabaseConfigured && supabase) {
-    await supabase.auth.signOut().catch(() => {});
+    const { error } = await supabase.auth.signOut();
+    if (error) console.error('Sign out request failed:', error.message);
   }
-  state = { ...state, currentUserId: null };
+  // Clear the in-memory account so the next Gmail can never see this user's data.
+  state = createInitialState();
   persistState();
 }
 
