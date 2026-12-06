@@ -84,6 +84,8 @@ function loadState(): AppDatabaseState {
 }
 
 let remoteWriteQueue: Promise<unknown> = Promise.resolve();
+let lastPersistenceError: unknown = null;
+let authHydrationRevision = 0;
 
 function persistState() {
   if (typeof window !== 'undefined' && state.currentUserId) {
@@ -101,8 +103,20 @@ function persistState() {
       const { error } = await supabase!
         .from('user_app_state')
         .upsert({ user_id: userId, state: snapshot, updated_at: new Date().toISOString() }, { onConflict: 'user_id' });
-      if (error) console.error('Could not sync Typing Master progress:', error.message);
-    }).catch((error) => console.error('Typing Master sync failed:', error));
+      if (error) throw error;
+      lastPersistenceError = null;
+    }).catch((error) => {
+      lastPersistenceError = error;
+      console.error('Typing Master sync failed:', error);
+    });
+  }
+}
+
+export async function flushPendingSaves(): Promise<void> {
+  await remoteWriteQueue;
+  if (lastPersistenceError) {
+    const message = lastPersistenceError instanceof Error ? lastPersistenceError.message : String(lastPersistenceError);
+    throw new Error(`Your progress is saved on this device but could not be confirmed in the cloud: ${message}`);
   }
 }
 
@@ -118,12 +132,15 @@ export function subscribeStore(listener: () => void): () => void {
 }
 
 export function clearLocalAuthenticatedUser(): void {
+  // Invalidate any account hydration still in flight before clearing memory.
+  authHydrationRevision += 1;
   // Keep the per-user cache and cloud record, but clear the in-memory account completely.
   state = createInitialState();
   persistState();
 }
 
 export async function syncAuthenticatedProfile(user: User): Promise<Profile> {
+  const hydrationRevision = ++authHydrationRevision;
   const userId = user.id;
   const email = (user.email || '').trim().toLowerCase();
   const fallback = createInitialState();
@@ -145,8 +162,7 @@ export async function syncAuthenticatedProfile(user: User): Promise<Profile> {
     updated_at: new Date().toISOString(),
   };
 
-  // Switch to a clean in-memory state before loading this identity's own saved data.
-  state = { ...fallback, currentUserId: userId, profiles: [profile] };
+  // Load the account's own cloud state before making it active in memory.
   let saved: Partial<AppDatabaseState> | null = null;
 
   if (supabase) {
@@ -155,8 +171,11 @@ export async function syncAuthenticatedProfile(user: User): Promise<Profile> {
       .select('state')
       .eq('user_id', userId)
       .maybeSingle();
-    if (error) console.error('Could not load saved Typing Master progress:', error.message);
-    else if (data?.state && typeof data.state === 'object') saved = data.state as Partial<AppDatabaseState>;
+    if (error) {
+      // Never replace a valid cloud save with an empty local state after a transient read failure.
+      throw new Error(`Could not load saved progress from the database: ${error.message}`);
+    }
+    if (data?.state && typeof data.state === 'object') saved = data.state as Partial<AppDatabaseState>;
   }
 
   // If cloud state does not exist, only consult a cache named for this exact Supabase UID.
@@ -216,6 +235,7 @@ export async function syncAuthenticatedProfile(user: User): Promise<Profile> {
     classMembers: (saved?.classMembers ?? []).filter((member) => member.student_id === userId),
     certificates: (saved?.certificates ?? []).filter((cert) => cert.user_id === userId),
   };
+  if (hydrationRevision !== authHydrationRevision) return profile;
   state = merged;
   persistState();
   return state.profiles[0];
