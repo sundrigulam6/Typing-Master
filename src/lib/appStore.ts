@@ -327,8 +327,9 @@ export async function signInWithGoogle(): Promise<{
         'Google Sign-In requires Supabase configuration (VITE_SUPABASE_URL, VITE_SUPABASE_ANON_KEY, VITE_SITE_URL). Please create an account with email and password or configure Supabase.',
     };
   }
-  const baseUrl = siteUrl || window.location.origin;
-  const redirectTo = `${baseUrl}/dashboard`;
+  // Always return to the canonical deployed site, including when the button is
+  // clicked from a Cloudflare preview URL that is not in Supabase's allow-list.
+  const redirectTo = new URL('/dashboard', siteUrl).toString();
   const { error } = await supabase.auth.signInWithOAuth({
     provider: 'google',
     options: { redirectTo },
