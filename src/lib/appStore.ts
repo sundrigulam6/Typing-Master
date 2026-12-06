@@ -1,3 +1,4 @@
+import type { User } from '@supabase/supabase-js';
 import {
   SEED_BADGES,
   SEED_LANGUAGES,
@@ -228,6 +229,103 @@ function createLocalProfile(
   return profile;
 }
 
+export function restoreSupabaseUser(authUser: User): Profile | null {
+  const email = authUser.email?.trim().toLowerCase();
+  if (!email) return null;
+
+  const existingById = state.profiles.find((profile) => profile.id === authUser.id);
+  const existingByEmail = state.profiles.find(
+    (profile) => profile.email.toLowerCase() === email,
+  );
+  let profile: Profile;
+
+  if (existingById) {
+    profile = {
+      ...existingById,
+      email,
+      full_name:
+        (authUser.user_metadata?.full_name as string) ||
+        (authUser.user_metadata?.name as string) ||
+        existingById.full_name,
+      avatar_url:
+        (authUser.user_metadata?.avatar_url as string) ||
+        existingById.avatar_url,
+      updated_at: new Date().toISOString(),
+    };
+    state.profiles = state.profiles.map((item) =>
+      item.id === profile.id ? profile : item,
+    );
+  } else if (existingByEmail) {
+    // Link any previous local-only progress for this email to the stable Supabase user ID.
+    const oldId = existingByEmail.id;
+    profile = {
+      ...existingByEmail,
+      id: authUser.id,
+      email,
+      full_name:
+        (authUser.user_metadata?.full_name as string) ||
+        (authUser.user_metadata?.name as string) ||
+        existingByEmail.full_name,
+      avatar_url:
+        (authUser.user_metadata?.avatar_url as string) ||
+        existingByEmail.avatar_url,
+      updated_at: new Date().toISOString(),
+    };
+    state.profiles = state.profiles
+      .filter((item) => item.id !== oldId)
+      .concat(profile);
+    state.progress = state.progress.map((item) =>
+      item.user_id === oldId ? { ...item, user_id: authUser.id } : item,
+    );
+    state.sessions = state.sessions.map((item) =>
+      item.user_id === oldId ? { ...item, user_id: authUser.id } : item,
+    );
+    state.userBadges = state.userBadges.map((item) =>
+      item.user_id === oldId ? { ...item, user_id: authUser.id } : item,
+    );
+    state.certificates = state.certificates.map((item) =>
+      item.user_id === oldId ? { ...item, user_id: authUser.id } : item,
+    );
+    state.classMembers = state.classMembers.map((item) =>
+      item.student_id === oldId ? { ...item, student_id: authUser.id } : item,
+    );
+    const previousStreak = state.streaks[oldId];
+    const nextStreaks = { ...state.streaks };
+    delete nextStreaks[oldId];
+    if (previousStreak) {
+      nextStreaks[authUser.id] = { ...previousStreak, user_id: authUser.id };
+    }
+    state.streaks = nextStreaks;
+  } else {
+    profile = createLocalProfile(
+      authUser.id,
+      email,
+      (authUser.user_metadata?.full_name as string) ||
+        (authUser.user_metadata?.name as string) ||
+        email.split('@')[0],
+      'student',
+    );
+    profile = {
+      ...profile,
+      avatar_url: (authUser.user_metadata?.avatar_url as string) || null,
+    };
+    state.profiles = state.profiles.map((item) =>
+      item.id === profile.id ? profile : item,
+    );
+  }
+
+  state = { ...state, currentUserId: profile.id };
+  persistState();
+  return profile;
+}
+
+export function clearLocalSession(): void {
+  if (state.currentUserId !== null) {
+    state = { ...state, currentUserId: null };
+    persistState();
+  }
+}
+
 export async function signUpWithEmail(params: {
   email: string;
   password: string;
@@ -304,8 +402,9 @@ export async function signInWithGoogle(): Promise<{
         'Google Sign-In requires Supabase configuration (VITE_SUPABASE_URL, VITE_SUPABASE_ANON_KEY, VITE_SITE_URL). Please create an account with email and password or configure Supabase.',
     };
   }
-  const baseUrl = siteUrl || window.location.origin;
-  const redirectTo = `${baseUrl}/dashboard`;
+  // Always return to the origin serving this build. A stale VITE_SITE_URL
+  // can otherwise send production OAuth users to localhost:3000.
+  const redirectTo = new URL('/dashboard', window.location.origin).toString();
   const { error } = await supabase.auth.signInWithOAuth({
     provider: 'google',
     options: { redirectTo },
