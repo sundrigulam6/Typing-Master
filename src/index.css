@@ -142,3 +142,58 @@
 @utility gap-sm { gap: 8px; }
 @utility gap-md { gap: 16px; }
 @utility gap-lg { gap: 24px; }
+
+/* Continuous colour-shifting border for the authentication card. */
+@property --auth-border-angle {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+
+.auth-animated-border {
+  position: relative;
+  isolation: isolate;
+}
+
+.auth-animated-border::after {
+  content: "";
+  position: absolute;
+  inset: -2px;
+  padding: 2px;
+  border-radius: inherit;
+  background: conic-gradient(
+    from var(--auth-border-angle),
+    transparent 0deg 275deg,
+    #38bdf8 292deg,
+    #6366f1 312deg,
+    #d946ef 332deg,
+    #f59e0b 348deg,
+    transparent 360deg
+  );
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  mask-composite: exclude;
+  pointer-events: none;
+  z-index: 2;
+  animation: auth-border-orbit 2.8s linear infinite;
+}
+
+@keyframes auth-border-orbit {
+  to {
+    --auth-border-angle: 360deg;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .auth-animated-border::after {
+    animation: none;
+    background: conic-gradient(
+      #38bdf8,
+      #6366f1,
+      #d946ef,
+      #f59e0b,
+      #38bdf8
+    );
+  }
+}
