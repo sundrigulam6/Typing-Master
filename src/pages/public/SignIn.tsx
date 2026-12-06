@@ -44,7 +44,7 @@ export default function SignIn() {
         return;
       }
       if (res.profile) {
-        redirectForRole(res.profile.role);
+        redirectForRole();
         return;
       }
       // Supabase normally navigates to Google automatically. Keep the button
