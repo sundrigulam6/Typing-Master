@@ -115,7 +115,7 @@ export default function SignIn() {
             </button>
           </div>
 
-          <div className="bg-light-surface dark:bg-dark-surface border border-light-border dark:border-dark-border rounded-xl p-lg sm:p-xl shadow-sm space-y-5">
+          <div className="auth-animated-border bg-light-surface dark:bg-dark-surface border border-light-border dark:border-dark-border rounded-xl p-lg sm:p-xl shadow-sm space-y-5">
             <div className="space-y-1">
               <h2 className="text-headline-md font-bold">{t.auth.signInTitle}</h2>
               <p className="text-body-sm text-light-text-secondary dark:text-dark-text-secondary">
