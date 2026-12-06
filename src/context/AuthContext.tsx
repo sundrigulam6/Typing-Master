@@ -38,21 +38,44 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       return;
     }
     let active = true;
-    const applySession = (sessionUser: import('@supabase/supabase-js').User | null) => {
-      if (sessionUser) syncAuthenticatedProfile(sessionUser);
-      else clearLocalAuthenticatedUser();
+    let revision = 0;
+
+    const restore = async (sessionUser: import('@supabase/supabase-js').User | null) => {
+      const currentRevision = ++revision;
+      if (!sessionUser) {
+        clearLocalAuthenticatedUser();
+        if (active && currentRevision === revision) setLoading(false);
+        return;
+      }
+      try {
+        await syncAuthenticatedProfile(sessionUser);
+      } catch (error) {
+        console.error('Could not restore Typing Master account data:', error);
+      } finally {
+        if (active && currentRevision === revision) setLoading(false);
+      }
     };
-    supabase.auth.getSession().then(({ data, error }) => {
-      if (!active) return;
-      if (!error) applySession(data.session?.user ?? null);
-      setLoading(false);
-    }).catch(() => { if (active) setLoading(false); });
+
     const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => {
-      if (!active) return;
-      applySession(session?.user ?? null);
-      setLoading(false);
+      // Supabase recommends keeping its auth callback synchronous; hydrate after it returns.
+      window.setTimeout(() => {
+        if (active) void restore(session?.user ?? null);
+      }, 0);
     });
-    return () => { active = false; listener.subscription.unsubscribe(); };
+
+    void supabase.auth.getSession().then(({ data, error }) => {
+      if (!active) return;
+      if (error) console.error('Could not restore authentication session:', error.message);
+      void restore(data.session?.user ?? null);
+    }).catch((error) => {
+      console.error('Could not read authentication session:', error);
+      if (active) setLoading(false);
+    });
+
+    return () => {
+      active = false;
+      listener.subscription.unsubscribe();
+    };
   }, []);
 
   useEffect(() => {
