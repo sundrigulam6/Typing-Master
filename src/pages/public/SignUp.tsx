@@ -12,7 +12,6 @@ export default function SignUp() {
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [role, setRole] = useState<'student' | 'teacher'>('student');
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
@@ -20,13 +19,13 @@ export default function SignUp() {
     e.preventDefault();
     setError(null);
     setSubmitting(true);
-    const res = await signUp({ fullName, email, password, role });
+    const res = await signUp({ fullName, email, password, role: 'student' });
     setSubmitting(false);
     if (res.error || !res.profile) {
       setError(res.error || 'Could not create account.');
       return;
     }
-    navigate(res.profile.role === 'teacher' ? '/teacher' : '/languages', { replace: true });
+    navigate('/languages', { replace: true });
   };
 
   const handleGoogle = async () => {
@@ -120,36 +119,6 @@ export default function SignUp() {
                 placeholder="Min. 6 characters"
                 className="w-full px-3.5 py-2.5 rounded-md border border-light-border dark:border-dark-border bg-light-bg dark:bg-dark-bg text-body-md focus:outline-none focus:ring-2 focus:ring-primary"
               />
-            </div>
-
-            <div className="space-y-2">
-              <div className="text-label-lg">{t.auth.roleLabel}</div>
-              <div className="grid grid-cols-2 gap-3">
-                <button
-                  type="button"
-                  onClick={() => setRole('student')}
-                  className={`p-3 rounded-md border text-start transition-colors ${
-                    role === 'student'
-                      ? 'border-primary bg-primary-tint text-primary dark:bg-primary/20 dark:text-blue-300'
-                      : 'border-light-border dark:border-dark-border bg-light-surface-alt dark:bg-dark-surface-alt'
-                  }`}
-                >
-                  <span className="material-symbols-outlined text-[20px] block mb-1">person</span>
-                  <span className="text-label-lg">{t.auth.roleStudent}</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setRole('teacher')}
-                  className={`p-3 rounded-md border text-start transition-colors ${
-                    role === 'teacher'
-                      ? 'border-primary bg-primary-tint text-primary dark:bg-primary/20 dark:text-blue-300'
-                      : 'border-light-border dark:border-dark-border bg-light-surface-alt dark:bg-dark-surface-alt'
-                  }`}
-                >
-                  <span className="material-symbols-outlined text-[20px] block mb-1">school</span>
-                  <span className="text-label-lg">{t.auth.roleTeacher}</span>
-                </button>
-              </div>
             </div>
 
             <button
