@@ -1,6 +1,6 @@
 # Typing Master
 
-Multi-language touch typing practice platform supporting 12 languages (including full RTL layout mirroring for Urdu and Arabic), 10 structured rounds, 150 progressive levels per language, streaks, badges, leaderboards, PDF certificates, teacher classrooms, and admin analytics.
+Student-focused multi-language touch typing practice platform supporting 12 languages (including full RTL layout mirroring for Urdu and Arabic), 10 structured rounds, 150 progressive levels per language, personal progress tracking, stars, streaks, badges, and PDF certificates. Student progress is stored per authenticated Supabase account.
 
 ## Setup
 
