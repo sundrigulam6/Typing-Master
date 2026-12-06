@@ -197,6 +197,10 @@ export default function SignIn() {
               </Link>
             </p>
           </div>
+          <footer className="flex justify-center gap-5 text-body-sm text-light-text-secondary dark:text-dark-text-secondary">
+            <Link className="hover:text-primary underline-offset-4 hover:underline" to="/privacy-policy">Privacy Policy</Link>
+            <Link className="hover:text-primary underline-offset-4 hover:underline" to="/terms">Terms of Service</Link>
+          </footer>
         </div>
       </div>
     </div>
