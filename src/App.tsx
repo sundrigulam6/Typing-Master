@@ -9,6 +9,8 @@ import ForgotPassword from './pages/public/ForgotPassword.tsx';
 import NotFound from './pages/public/NotFound.tsx';
 import SignIn from './pages/public/SignIn.tsx';
 import SignUp from './pages/public/SignUp.tsx';
+import PrivacyPolicy from './pages/public/PrivacyPolicy.tsx';
+import TermsOfService from './pages/public/TermsOfService.tsx';
 
 // Student Pages
 import BadgesStreaks from './pages/student/BadgesStreaks.tsx';
@@ -56,6 +58,8 @@ export default function App() {
               <Route path="/sign-in" element={<SignIn />} />
               <Route path="/sign-up" element={<SignUp />} />
               <Route path="/forgot-password" element={<ForgotPassword />} />
+              <Route path="/privacy" element={<PrivacyPolicy />} />
+              <Route path="/terms" element={<TermsOfService />} />
 
               {/* Student Routes */}
               <Route
