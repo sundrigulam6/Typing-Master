@@ -73,7 +73,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       active = false;
       authListener.subscription.unsubscribe();
     };
-  }, [setTheme]);
+  }, []);
   const user = store.profiles.find((p) => p.id === store.currentUserId) ?? null;
 
   const syncUserTheme = (profile: Profile | null) => {
