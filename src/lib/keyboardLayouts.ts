@@ -212,7 +212,8 @@ export function getTargetKeyInfo(
     }
   }
 
-  return { matchedCode: null, finger: 'right-index', label: nextChar };
+  // Do not point learners to an arbitrary finger when this script character has no mapped physical key.
+  return { matchedCode: null, finger: null, label: nextChar };
 }
 
 export const FINGER_LABELS: Record<FingerZone, string> = {
