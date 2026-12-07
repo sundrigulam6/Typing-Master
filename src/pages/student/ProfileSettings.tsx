@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
-import { AdminShell, StudentShell, TeacherShell } from '../../components/AppShell.tsx';
+import { useNavigate } from 'react-router-dom';
+import { StudentShell } from '../../components/AppShell.tsx';
 import { SupabaseNotice } from '../../components/SupabaseNotice.tsx';
 import { ToastBanner } from '../../components/ToastBanner.tsx';
 import { useAuth } from '../../context/AuthContext.tsx';
@@ -10,7 +10,7 @@ import { useAppStore } from '../../hooks/useAppStore.ts';
 import type { KeyboardLayout, ThemePref } from '../../types/database.ts';
 
 export default function ProfileSettings() {
-  const { user, updateCurrentProfile, signOut, deleteCurrentAccount } = useAuth();
+  const { user, updateCurrentProfile, signOut } = useAuth();
   const { t, uiLangCode, activeLangCode, setUiLanguageOnly, setPracticeLanguageOnly } =
     useLanguage();
   const { theme, setTheme } = useTheme();
@@ -18,15 +18,8 @@ export default function ProfileSettings() {
   const navigate = useNavigate();
 
   const [fullName, setFullName] = useState(user?.full_name || '');
-  const [confirmDelete, setConfirmDelete] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
 
-  const Shell =
-    user?.role === 'admin'
-      ? AdminShell
-      : user?.role === 'teacher'
-        ? TeacherShell
-        : StudentShell;
 
   const handleSaveName = (e: FormEvent) => {
     e.preventDefault();
@@ -35,17 +28,8 @@ export default function ProfileSettings() {
     setToast(t.common.saved);
   };
 
-  const handleDelete = async () => {
-    if (!confirmDelete) {
-      setConfirmDelete(true);
-      return;
-    }
-    await deleteCurrentAccount();
-    navigate('/sign-in', { replace: true });
-  };
-
   return (
-    <Shell>
+    <StudentShell>
       <div className="max-w-3xl mx-auto space-y-6">
         <div className="space-y-1">
           <h1 className="text-headline-lg font-bold">{t.profile.title}</h1>
@@ -229,18 +213,6 @@ export default function ProfileSettings() {
               </label>
             ))}
           </div>
-
-          {user?.role === 'student' && (
-            <div className="pt-2 border-t border-light-border dark:border-dark-border">
-              <Link
-                to="/join-class"
-                className="inline-flex items-center gap-2 text-label-lg text-primary hover:underline"
-              >
-                <span className="material-symbols-outlined text-[18px]">group_add</span>
-                <span>{t.nav.joinClass}</span>
-              </Link>
-            </div>
-          )}
         </div>
 
         {/* Account Actions */}
@@ -259,17 +231,10 @@ export default function ProfileSettings() {
             >
               {t.nav.signOut}
             </button>
-            <button
-              type="button"
-              onClick={handleDelete}
-              className="px-4 py-2 rounded-md bg-error text-white text-label-lg"
-            >
-              {confirmDelete ? t.profile.deleteConfirm : t.profile.deleteAccount}
-            </button>
           </div>
         </div>
       </div>
       <ToastBanner message={toast} onClose={() => setToast(null)} />
-    </Shell>
+    </StudentShell>
   );
 }
