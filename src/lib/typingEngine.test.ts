@@ -12,6 +12,7 @@ import {
   isLevelUnlocked,
   isRoundUnlocked,
   splitCodePoints,
+  splitGraphemes,
 } from './typingEngine.ts';
 import { SEED_BADGES, SEED_LANGUAGES } from '../data/seedData.ts';
 import type { UserProgress } from '../types/database.ts';
@@ -55,11 +56,15 @@ test('Rounds 2-10 follow exact word count formula and deterministic output', () 
   assert.equal(sampleA.split(/\s+/).length, computeRoundWordCount(4, 7));
 });
 
-test('Unicode code-point splitting handles Devanagari, Bengali, and Urdu safely', () => {
-  const hiWord = 'हिन्दी';
-  const chars = splitCodePoints(hiWord);
-  assert.equal(chars.length, 6);
-  assert.equal(chars.join(''), hiWord);
+test('Unicode grapheme splitting keeps Indic letters and combining marks together', () => {
+  const samples = ['हिन्दी', 'किताब', 'বাংলা', 'اردو', 'العربية', 'English'];
+  for (const sample of samples) {
+    const graphemes = splitGraphemes(sample);
+    assert.equal(graphemes.join(''), sample);
+    assert.ok(graphemes.length <= splitCodePoints(sample).length);
+  }
+  assert.ok(splitGraphemes('कि').length < splitCodePoints('कि').length);
+  assert.ok(splitGraphemes('কা').length < splitCodePoints('কা').length);
 });
 
 test('WPM, accuracy, and star rating thresholds match PRD rules', () => {
