@@ -9,22 +9,20 @@ interface ThemeContextValue {
 }
 
 const ThemeContext = createContext<ThemeContextValue>({
-  theme: 'light',
-  resolvedTheme: 'light',
+  theme: 'dark',
+  resolvedTheme: 'dark',
   setTheme: () => {},
 });
 
-const THEME_STORAGE_KEY = 'tm_theme_pref';
+const THEME_STORAGE_KEY = 'tm_theme_pref_v2';
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const [theme, setThemeState] = useState<ThemePref>(() => {
-    const profileTheme = getCurrentProfile()?.theme;
-    if (profileTheme) return profileTheme;
     if (typeof window !== 'undefined') {
       const saved = window.localStorage.getItem(THEME_STORAGE_KEY) as ThemePref | null;
       if (saved === 'light' || saved === 'dark' || saved === 'system') return saved;
     }
-    return 'light';
+    return 'dark';
   });
 
   const [systemDark, setSystemDark] = useState<boolean>(() => {
@@ -48,11 +46,8 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     if (typeof document === 'undefined') return;
     const root = document.documentElement;
-    if (resolvedTheme === 'dark') {
-      root.classList.add('dark');
-    } else {
-      root.classList.remove('dark');
-    }
+    if (resolvedTheme === 'dark') root.classList.add('dark');
+    else root.classList.remove('dark');
   }, [resolvedTheme]);
 
   const setTheme = (next: ThemePref) => {
@@ -61,9 +56,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
       window.localStorage.setItem(THEME_STORAGE_KEY, next);
     }
     const profile = getCurrentProfile();
-    if (profile) {
-      updateProfile(profile.id, { theme: next });
-    }
+    if (profile) updateProfile(profile.id, { theme: next });
   };
 
   return (
