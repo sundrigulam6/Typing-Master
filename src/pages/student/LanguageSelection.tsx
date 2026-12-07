@@ -44,7 +44,7 @@ export default function LanguageSelection() {
                 type="button"
                 onClick={() => handleSelect(lang.code)}
                 data-testid={`lang-card-${lang.code}`}
-                className={`text-start p-lg rounded-lg border transition-all flex flex-col justify-between gap-4 bg-light-surface dark:bg-dark-surface hover:shadow-md ${
+                className={`language-choice-card text-start p-lg rounded-lg border transition-all flex flex-col justify-between gap-4 bg-light-surface dark:bg-dark-surface hover:shadow-md ${isActive ? 'language-choice-card-active' : 'language-choice-card-idle'} ${
                   isActive
                     ? 'border-primary ring-2 ring-primary/20'
                     : 'border-light-border dark:border-dark-border hover:border-primary/60'
