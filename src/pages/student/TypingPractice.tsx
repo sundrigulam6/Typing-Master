@@ -166,8 +166,8 @@ export default function TypingPractice() {
       setStarted(true);
     }
 
-    const prevChars = splitCodePoints(typedText);
-    const nextCharsRaw = splitCodePoints(nextVal);
+    const prevChars = splitGraphemes(committedTextRef.current);
+    const nextCharsRaw = splitGraphemes(nextVal);
     const clampedChars = nextCharsRaw.slice(0, targetChars.length);
 
     let updatedTotal = totalKeystrokes;
