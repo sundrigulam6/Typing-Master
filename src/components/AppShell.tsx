@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link, NavLink, useNavigate } from 'react-router-dom';
+import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.tsx';
 import { useLanguage } from '../context/LanguageContext.tsx';
 import { useTheme } from '../context/ThemeContext.tsx';
@@ -28,6 +28,7 @@ function BaseShell({
   const { resolvedTheme, setTheme } = useTheme();
   const store = useAppStore();
   const navigate = useNavigate();
+  const location = useLocation();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const streak = user ? store.streaks[user.id]?.current_streak ?? 0 : 0;
@@ -228,7 +229,34 @@ function BaseShell({
 
       {/* Main Content Area */}
       <main className="flex-1 min-w-0 pb-20 lg:pb-8">
-        <div className="max-w-[1200px] mx-auto p-md lg:p-xl">{children}</div>
+        <div className="max-w-[1200px] mx-auto p-md lg:p-xl">
+          <div className="flex items-center justify-between gap-3 mb-4">
+            <button
+              type="button"
+              onClick={() => {
+                const historyIndex = window.history.state?.idx;
+                if (typeof historyIndex === 'number' && historyIndex > 0) navigate(-1);
+                else navigate('/dashboard', { replace: true });
+              }}
+              className="inline-flex items-center gap-2 px-3 py-2 rounded-md border border-light-border dark:border-dark-border bg-light-surface dark:bg-dark-surface text-light-text-secondary dark:text-dark-text-secondary hover:border-primary hover:text-primary transition-colors"
+              aria-label="Go back"
+            >
+              <span className="material-symbols-outlined text-[18px]">arrow_back</span>
+              <span className="text-label-lg">Back</span>
+            </button>
+            <button
+              type="button"
+              onClick={toggleDark}
+              aria-label="Toggle dark and light mode"
+              title="Toggle dark and light mode"
+              className="inline-flex items-center gap-2 px-3 py-2 rounded-md border border-light-border dark:border-dark-border bg-light-surface dark:bg-dark-surface text-light-text-secondary dark:text-dark-text-secondary hover:border-primary transition-colors"
+            >
+              <span className="material-symbols-outlined text-[18px]">{resolvedTheme === 'dark' ? 'light_mode' : 'dark_mode'}</span>
+              <span className="text-label-lg">{resolvedTheme === 'dark' ? 'Light mode' : 'Dark mode'}</span>
+            </button>
+          </div>
+          {children}
+        </div>
       </main>
 
       {/* Mobile Bottom Tab Bar */}
