@@ -133,7 +133,7 @@ export default function StudentDashboard() {
               <span className="material-symbols-outlined text-[26px] text-emerald-500">flag</span>
             </div>
             <div className="flex items-center gap-4">
-              <div className="relative w-24 h-24 shrink-0 rounded-full grid place-items-center" style={{ background: `conic-gradient(#14B8A6 ${goalPercent * 3.6}deg, var(--goal-track) 0deg)`, ['--goal-track' as string]: 'rgba(148,163,184,.2)' } as React.CSSProperties}>
+              <div className="relative w-24 h-24 shrink-0 rounded-full grid place-items-center" style={{ background: `conic-gradient(#14B8A6 ${goalPercent * 3.6}deg, rgba(148,163,184,.2) 0deg)` }}>
                 <div className="w-[76px] h-[76px] rounded-full bg-light-surface dark:bg-dark-surface grid place-items-center">
                   <span className="text-title-lg font-bold tabular-nums">{goalPercent}%</span>
                 </div>
