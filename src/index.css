@@ -197,3 +197,44 @@
     );
   }
 }
+
+
+/* Language cards: only the selected language has a moving light orbit. */
+.language-choice-card {
+  position: relative;
+  isolation: isolate;
+  overflow: visible;
+}
+.language-choice-card-active {
+  border-color: transparent !important;
+  box-shadow: 0 0 0 1px rgba(59, 130, 246, .22), 0 8px 28px rgba(59, 130, 246, .12);
+}
+.language-choice-card-active::after {
+  content: "";
+  position: absolute;
+  inset: -2px;
+  padding: 2px;
+  border-radius: inherit;
+  background: conic-gradient(from var(--language-light-angle, 0deg), #38bdf8 0deg, #6366f1 85deg, #d946ef 170deg, #f59e0b 255deg, #38bdf8 360deg);
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  mask-composite: exclude;
+  pointer-events: none;
+  z-index: 2;
+  animation: language-light-orbit 4s linear infinite;
+}
+.language-choice-card-idle {
+  box-shadow: inset 0 0 0 1px rgba(99, 102, 241, .08), 0 0 12px rgba(56, 189, 248, .07);
+}
+@keyframes language-light-orbit {
+  to { --language-light-angle: 360deg; }
+}
+@property --language-light-angle {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+@media (prefers-reduced-motion: reduce) {
+  .language-choice-card-active::after { animation: none; }
+}
