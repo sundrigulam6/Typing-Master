@@ -11,7 +11,7 @@ import {
   calculateWpm,
   defaultTargetWpm,
   generateLevelText,
-  splitCodePoints,
+  splitGraphemes,
 } from '../../lib/typingEngine.ts';
 
 export default function TypingPractice() {
@@ -39,7 +39,7 @@ export default function TypingPractice() {
       }),
     [activeLanguage, roundNumber, levelNumber, levelConfig],
   );
-  const targetChars = useMemo(() => splitCodePoints(targetText), [targetText]);
+  const targetChars = useMemo(() => splitGraphemes(targetText), [targetText]);
 
   const [typedText, setTypedText] = useState('');
   const [totalKeystrokes, setTotalKeystrokes] = useState(0);
@@ -55,10 +55,14 @@ export default function TypingPractice() {
   const [soundEnabled, setSoundEnabled] = useState(user?.sound_enabled ?? true);
 
   const inputRef = useRef<HTMLTextAreaElement | null>(null);
+  const committedTextRef = useRef('');
+  const isComposingRef = useRef(false);
 
   // Reset cleanly when route params or language change
   useEffect(() => {
     setTypedText('');
+    committedTextRef.current = '';
+    isComposingRef.current = false;
     setTotalKeystrokes(0);
     setCorrectKeystrokes(0);
     setMissedKeys({});
@@ -78,7 +82,7 @@ export default function TypingPractice() {
     return () => window.clearInterval(id);
   }, [started, paused, finished]);
 
-  const typedChars = useMemo(() => splitCodePoints(typedText), [typedText]);
+  const typedChars = useMemo(() => splitGraphemes(typedText), [typedText]);
   const currentIndex = typedChars.length;
   const nextChar = targetChars[currentIndex];
 
@@ -96,6 +100,8 @@ export default function TypingPractice() {
 
   const handleRestart = () => {
     setTypedText('');
+    committedTextRef.current = '';
+    isComposingRef.current = false;
     setTotalKeystrokes(0);
     setCorrectKeystrokes(0);
     setMissedKeys({});
@@ -190,6 +196,7 @@ export default function TypingPractice() {
     }
 
     const clampedStr = clampedChars.join('');
+    committedTextRef.current = clampedStr;
     setTypedText(clampedStr);
 
     if (clampedChars.length >= targetChars.length) {
@@ -362,7 +369,20 @@ export default function TypingPractice() {
           <textarea
             ref={inputRef}
             value={typedText}
-            onChange={(e) => handleInputChange(e.target.value)}
+            onChange={(e) => {
+              if (isComposingRef.current) {
+                setTypedText(e.target.value);
+                return;
+              }
+              handleInputChange(e.target.value);
+            }}
+            onCompositionStart={() => {
+              isComposingRef.current = true;
+            }}
+            onCompositionEnd={(e) => {
+              isComposingRef.current = false;
+              handleInputChange(e.currentTarget.value);
+            }}
             aria-label="Typing input area"
             autoCapitalize="none"
             autoCorrect="off"
