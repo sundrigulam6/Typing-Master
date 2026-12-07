@@ -39,6 +39,17 @@ export function splitCodePoints(str: string): string[] {
   return Array.from(str);
 }
 
+/** Split text into user-perceived characters so Indic combining marks stay with their base letter. */
+export function splitGraphemes(str: string): string[] {
+  if (typeof Intl.Segmenter === 'function') {
+    return Array.from(
+      new Intl.Segmenter(undefined, { granularity: 'grapheme' }).segment(str),
+      (part) => part.segment,
+    );
+  }
+  return Array.from(str);
+}
+
 export function defaultTargetWpm(roundNumber: number): number {
   return 8 + 3 * roundNumber;
 }
