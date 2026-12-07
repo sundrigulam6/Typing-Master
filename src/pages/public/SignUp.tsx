@@ -16,6 +16,7 @@ export default function SignUp() {
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [emailConfirmationSent, setEmailConfirmationSent] = useState(false);
   const [submitting, setSubmitting] = useState(false);
 
   const handleSubmit = async (e: FormEvent) => {
@@ -24,6 +25,10 @@ export default function SignUp() {
     setSubmitting(true);
     const res = await signUp({ fullName, email, password, role: 'student' });
     setSubmitting(false);
+    if (res.error === 'Please check your email to confirm your account, then sign in.') {
+      setEmailConfirmationSent(true);
+      return;
+    }
     if (res.error || !res.profile) {
       setError(res.error || 'Could not create account.');
       return;
@@ -73,6 +78,21 @@ export default function SignUp() {
 
           <SupabaseNotice />
 
+          {emailConfirmationSent ? (
+            <div role="status" className="space-y-4 rounded-lg border border-primary/30 bg-primary-tint/50 dark:bg-primary/10 p-4">
+              <div className="flex items-center gap-2 text-primary font-semibold">
+                <span className="material-symbols-outlined">mark_email_read</span>
+                <span>Check your email</span>
+              </div>
+              <p className="text-body-sm text-light-text-secondary dark:text-dark-text-secondary">
+                Your account has been created. We sent a confirmation link to <strong>{email.trim()}</strong>.
+                Open that email and confirm your address, then return here to sign in.
+              </p>
+              <Link to="/sign-in" className="inline-flex text-primary font-semibold hover:underline">Go to sign in</Link>
+              <p className="text-caption text-light-text-muted dark:text-dark-text-muted">If you do not see the email, check your spam folder. If signup emails are not configured for public addresses, the site owner needs to set up custom SMTP.</p>
+            </div>
+          ) : (
+            <>
           {error && (
             <div role="alert" className="p-3 rounded-md bg-error-tint dark:bg-red-950/40 border border-error/30 text-error dark:text-red-300 text-body-sm">
               {error}
@@ -94,6 +114,7 @@ export default function SignUp() {
               <input
                 id="signup-name"
                 type="text"
+                required
                 value={fullName}
                 onChange={(e) => setFullName(e.target.value)}
                 placeholder={t.auth.fullName}
@@ -107,6 +128,7 @@ export default function SignUp() {
               <input
                 id="signup-email"
                 type="email"
+                required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="name@email.com"
@@ -121,6 +143,8 @@ export default function SignUp() {
                 <input
                   id="signup-password"
                   type={showPassword ? 'text' : 'password'}
+                  required
+                  minLength={8}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="Min. 8 characters"
@@ -149,6 +173,10 @@ export default function SignUp() {
               {submitting ? t.common.loading : t.auth.signUpBtn}
             </button>
           </form>
+
+
+            </>
+          )}
 
           <p className="text-center text-body-sm text-light-text-secondary dark:text-dark-text-secondary">
             {t.auth.hasAccount}{' '}
