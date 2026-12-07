@@ -123,7 +123,7 @@ export default function SignUp() {
                   type={showPassword ? 'text' : 'password'}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  placeholder="Min. 6 characters"
+                  placeholder="Min. 8 characters"
                   autoComplete="new-password"
                   className="w-full px-3.5 py-2.5 pr-12 rounded-md border border-light-border dark:border-dark-border bg-light-bg dark:bg-dark-bg text-body-md focus:outline-none focus:ring-2 focus:ring-primary"
                 />
