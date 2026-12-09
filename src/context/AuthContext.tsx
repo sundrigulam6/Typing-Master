@@ -16,6 +16,7 @@ import { useTheme } from './ThemeContext.tsx';
 interface AuthContextValue {
   user: Profile | null;
   loading: boolean;
+  authError: string | null;
   signIn: (email: string, password: string) => Promise<{ profile: Profile | null; error: string | null }>;
   signUp: (params: { email: string; password: string; fullName: string; role: 'student' | 'teacher' }) => Promise<{ profile: Profile | null; error: string | null }>;
   signInGoogle: () => Promise<{ profile: Profile | null; error: string | null }>;
@@ -30,6 +31,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const store = useAppStore();
   const { setTheme } = useTheme();
   const [loading, setLoading] = useState(Boolean(supabase));
+  const [authError, setAuthError] = useState<string | null>(null);
   const user = store.profiles.find((p) => p.id === store.currentUserId) ?? null;
 
   useEffect(() => {
@@ -39,20 +41,39 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
     let active = true;
     let revision = 0;
+    let anonymousSignInPromise: Promise<import('@supabase/supabase-js').User> | null = null;
+
+    const ensureAnonymousUser = () => {
+      if (!anonymousSignInPromise) {
+        anonymousSignInPromise = supabase.auth.signInAnonymously()
+          .then(({ data, error }) => {
+            if (error) throw error;
+            if (!data.user) throw new Error('Supabase did not return a student session.');
+            return data.user;
+          })
+          .finally(() => {
+            anonymousSignInPromise = null;
+          });
+      }
+      return anonymousSignInPromise;
+    };
 
     const restore = async (sessionUser: import('@supabase/supabase-js').User | null) => {
       const currentRevision = ++revision;
-      if (!sessionUser) {
-        clearLocalAuthenticatedUser();
-        if (active && currentRevision === revision) setLoading(false);
-        return;
+      if (active) {
+        setLoading(true);
+        setAuthError(null);
       }
-      clearLocalAuthenticatedUser();
-      if (active) setLoading(true);
       try {
-        await syncAuthenticatedProfile(sessionUser);
+        // No sign-in screen: create a persistent anonymous student identity automatically.
+        const activeUser = sessionUser ?? await ensureAnonymousUser();
+        clearLocalAuthenticatedUser();
+        await syncAuthenticatedProfile(activeUser);
       } catch (error) {
-        console.error('Could not restore Typing Master account data:', error);
+        console.error('Could not restore or create Typing Master student session:', error);
+        if (active && currentRevision === revision) {
+          setAuthError(error instanceof Error ? error.message : 'Could not start a student session. Please try again later.');
+        }
       } finally {
         if (active && currentRevision === revision) setLoading(false);
       }
@@ -98,7 +119,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     throw new Error('Account deletion requires a secure server-side function and is not enabled yet.');
   };
 
-  return <AuthContext.Provider value={{ user, loading, signIn, signUp, signInGoogle, signOut, updateCurrentProfile, deleteCurrentAccount }}>{children}</AuthContext.Provider>;
+  return <AuthContext.Provider value={{ user, loading, authError, signIn, signUp, signInGoogle, signOut, updateCurrentProfile, deleteCurrentAccount }}>{children}</AuthContext.Provider>;
 }
 
 export function useAuth() {
