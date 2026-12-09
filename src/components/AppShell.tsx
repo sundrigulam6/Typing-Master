@@ -23,7 +23,7 @@ function BaseShell({
   mobileTabs: NavItem[];
   roleLabel?: string;
 }) {
-  const { user, signOut } = useAuth();
+  const { user } = useAuth();
   const { t, activeLanguage } = useLanguage();
   const { resolvedTheme, setTheme } = useTheme();
   const store = useAppStore();
@@ -38,11 +38,6 @@ function BaseShell({
     .join('')
     .slice(0, 2)
     .toUpperCase();
-
-  const handleSignOut = async () => {
-    await signOut();
-    navigate('/sign-in', { replace: true });
-  };
 
   const toggleDark = () => {
     setTheme(resolvedTheme === 'dark' ? 'light' : 'dark');
@@ -118,7 +113,7 @@ function BaseShell({
               <div className="min-w-0">
                 <div className="text-label-lg truncate">{user?.full_name}</div>
                 <div className="text-label-md text-light-text-muted dark:text-dark-text-muted truncate">
-                  {user?.email}
+                  Student account
                 </div>
               </div>
             </div>
@@ -134,14 +129,6 @@ function BaseShell({
             </button>
           </div>
 
-          <button
-            type="button"
-            onClick={handleSignOut}
-            className="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-md border border-light-border dark:border-dark-border text-label-lg text-light-text-secondary dark:text-dark-text-secondary hover:bg-light-surface-alt dark:hover:bg-dark-surface-alt transition-colors"
-          >
-            <span className="material-symbols-outlined text-[18px]">logout</span>
-            <span>{t.nav.signOut}</span>
-          </button>
         </div>
       </aside>
 
@@ -216,14 +203,6 @@ function BaseShell({
               <span>{item.label}</span>
             </NavLink>
           ))}
-          <button
-            type="button"
-            onClick={handleSignOut}
-            className="w-full flex items-center gap-3 px-3 py-2.5 rounded-md text-label-lg text-error"
-          >
-            <span className="material-symbols-outlined text-[20px]">logout</span>
-            <span>{t.nav.signOut}</span>
-          </button>
         </div>
       )}
 
