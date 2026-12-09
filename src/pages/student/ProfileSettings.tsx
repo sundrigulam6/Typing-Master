@@ -1,5 +1,4 @@
 import { useState, type FormEvent } from 'react';
-import { useNavigate } from 'react-router-dom';
 import { StudentShell } from '../../components/AppShell.tsx';
 import { SupabaseNotice } from '../../components/SupabaseNotice.tsx';
 import { ToastBanner } from '../../components/ToastBanner.tsx';
@@ -10,12 +9,11 @@ import { useAppStore } from '../../hooks/useAppStore.ts';
 import type { KeyboardLayout, ThemePref } from '../../types/database.ts';
 
 export default function ProfileSettings() {
-  const { user, updateCurrentProfile, signOut } = useAuth();
+  const { user, updateCurrentProfile } = useAuth();
   const { t, uiLangCode, activeLangCode, setUiLanguageOnly, setPracticeLanguageOnly } =
     useLanguage();
   const { theme, setTheme } = useTheme();
   const store = useAppStore();
-  const navigate = useNavigate();
 
   const [fullName, setFullName] = useState(user?.full_name || '');
   const [toast, setToast] = useState<string | null>(null);
@@ -46,29 +44,17 @@ export default function ProfileSettings() {
           className="bg-light-surface dark:bg-dark-surface border border-light-border dark:border-dark-border rounded-xl p-lg space-y-4"
         >
           <h2 className="text-title-lg font-bold">{t.profile.accountSection}</h2>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-md">
-            <div className="space-y-1.5">
-              <label htmlFor="profile-name" className="block text-label-lg">
-                {t.auth.fullName}
-              </label>
-              <input
-                id="profile-name"
-                type="text"
-                value={fullName}
-                onChange={(e) => setFullName(e.target.value)}
-                className="w-full px-3.5 py-2 rounded-md border border-light-border dark:border-dark-border bg-light-bg dark:bg-dark-bg text-body-md"
-              />
-            </div>
-
-            <div className="space-y-1.5">
-              <label className="block text-label-lg">{t.auth.email}</label>
-              <input
-                type="email"
-                disabled
-                value={user?.email || ''}
-                className="w-full px-3.5 py-2 rounded-md border border-light-border dark:border-dark-border bg-light-surface-alt dark:bg-dark-surface-alt text-body-md opacity-70"
-              />
-            </div>
+          <div className="space-y-1.5">
+            <label htmlFor="profile-name" className="block text-label-lg">
+              Student name
+            </label>
+            <input
+              id="profile-name"
+              type="text"
+              value={fullName}
+              onChange={(e) => setFullName(e.target.value)}
+              className="w-full px-3.5 py-2 rounded-md border border-light-border dark:border-dark-border bg-light-bg dark:bg-dark-bg text-body-md"
+            />
           </div>
 
           <button
@@ -215,24 +201,6 @@ export default function ProfileSettings() {
           </div>
         </div>
 
-        {/* Account Actions */}
-        <div className="bg-light-surface dark:bg-dark-surface border border-light-border dark:border-dark-border rounded-xl p-lg flex flex-wrap items-center justify-between gap-4">
-          <div>
-            <h2 className="text-title-md font-bold">{t.profile.dangerZone}</h2>
-          </div>
-          <div className="flex flex-wrap items-center gap-3">
-            <button
-              type="button"
-              onClick={async () => {
-                await signOut();
-                navigate('/sign-in', { replace: true });
-              }}
-              className="px-4 py-2 rounded-md border border-light-border dark:border-dark-border text-label-lg"
-            >
-              {t.nav.signOut}
-            </button>
-          </div>
-        </div>
       </div>
       <ToastBanner message={toast} onClose={() => setToast(null)} />
     </StudentShell>
