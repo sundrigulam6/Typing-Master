@@ -4,12 +4,7 @@ import { AuthProvider, useAuth } from './context/AuthContext.tsx';
 import { LanguageProvider } from './context/LanguageContext.tsx';
 import { ThemeProvider } from './context/ThemeContext.tsx';
 
-// Public Pages
-import ForgotPassword from './pages/public/ForgotPassword.tsx';
-import ResetPassword from './pages/public/ResetPassword.tsx';
-import NotFound from './pages/public/NotFound.tsx';
-import SignIn from './pages/public/SignIn.tsx';
-import SignUp from './pages/public/SignUp.tsx';
+// Public legal pages
 import PrivacyPolicy from './pages/public/PrivacyPolicy.tsx';
 import TermsOfService from './pages/public/TermsOfService.tsx';
 
@@ -25,9 +20,8 @@ import StudentDashboard from './pages/student/StudentDashboard.tsx';
 import TypingPractice from './pages/student/TypingPractice.tsx';
 
 function RootRedirect() {
-  const { user, loading } = useAuth();
-  if (loading) return <div className="min-h-screen flex items-center justify-center" role="status">Loading your secure session…</div>;
-  if (!user) return <Navigate to="/sign-in" replace />;
+  const { loading } = useAuth();
+  if (loading) return <div className="min-h-screen flex items-center justify-center" role="status">Preparing your student dashboard…</div>;
   return <Navigate to="/dashboard" replace />;
 }
 
@@ -39,13 +33,14 @@ export default function App() {
           <BrowserRouter>
             <Routes>
               <Route path="/" element={<RootRedirect />} />
-              <Route path="/sign-in" element={<SignIn />} />
-              <Route path="/sign-up" element={<SignUp />} />
+              {/* Legacy authentication URLs now go straight to the student dashboard. */}
+              <Route path="/sign-in" element={<Navigate to="/dashboard" replace />} />
+              <Route path="/sign-up" element={<Navigate to="/dashboard" replace />} />
+              <Route path="/forgot-password" element={<Navigate to="/dashboard" replace />} />
+              <Route path="/reset-password" element={<Navigate to="/dashboard" replace />} />
               <Route path="/privacy" element={<PrivacyPolicy />} />
               <Route path="/privacy-policy" element={<PrivacyPolicy />} />
               <Route path="/terms" element={<TermsOfService />} />
-              <Route path="/forgot-password" element={<ForgotPassword />} />
-              <Route path="/reset-password" element={<ResetPassword />} />
 
               {/* Student Routes */}
               <Route
@@ -121,7 +116,7 @@ export default function App() {
                 }
               />
 
-              <Route path="*" element={<NotFound />} />
+              <Route path="*" element={<Navigate to="/dashboard" replace />} />
             </Routes>
           </BrowserRouter>
         </AuthProvider>
