@@ -45,15 +45,26 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
     const ensureAnonymousUser = () => {
       if (!anonymousSignInPromise) {
-        anonymousSignInPromise = supabase!.auth.signInAnonymously()
-          .then(({ data, error }) => {
-            if (error) throw error;
-            if (!data.user) throw new Error('Supabase did not return a student session.');
-            return data.user;
-          })
-          .finally(() => {
-            anonymousSignInPromise = null;
-          });
+        anonymousSignInPromise = (async () => {
+          // Keep the browser on an anonymous identity even if an old Google/email
+          // session is still stored from the previous version of the website.
+          const { data: sessionData, error: sessionError } = await supabase!.auth.getSession();
+          if (sessionError) throw sessionError;
+          const existingUser = sessionData.session?.user;
+          if (existingUser?.is_anonymous) return existingUser;
+
+          if (existingUser) {
+            const { error: signOutError } = await supabase!.auth.signOut({ scope: 'local' });
+            if (signOutError) throw signOutError;
+          }
+
+          const { data, error } = await supabase!.auth.signInAnonymously();
+          if (error) throw error;
+          if (!data.user) throw new Error('Supabase did not return a student session.');
+          return data.user;
+        })().finally(() => {
+          anonymousSignInPromise = null;
+        });
       }
       return anonymousSignInPromise;
     };
@@ -65,8 +76,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         setAuthError(null);
       }
       try {
-        // No sign-in screen: create a persistent anonymous student identity automatically.
-        const activeUser = sessionUser ?? await ensureAnonymousUser();
+        // Existing permanent accounts are signed out locally and replaced with
+        // a fresh anonymous student identity; server-side account data is untouched.
+        const activeUser = sessionUser?.is_anonymous ? sessionUser : await ensureAnonymousUser();
         clearLocalAuthenticatedUser();
         await syncAuthenticatedProfile(activeUser);
       } catch (error) {
