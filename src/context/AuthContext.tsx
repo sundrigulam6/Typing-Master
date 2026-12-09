@@ -45,7 +45,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
     const ensureAnonymousUser = () => {
       if (!anonymousSignInPromise) {
-        anonymousSignInPromise = supabase.auth.signInAnonymously()
+        anonymousSignInPromise = supabase!.auth.signInAnonymously()
           .then(({ data, error }) => {
             if (error) throw error;
             if (!data.user) throw new Error('Supabase did not return a student session.');
