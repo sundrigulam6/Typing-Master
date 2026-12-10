@@ -80,6 +80,18 @@ export default function App() {
                 }
               />
               <Route
+                path="/arcade"
+                element={<ProtectedRoute allowedRoles={['student']}><TypingArcade /></ProtectedRoute>}
+              />
+              <Route
+                path="/analytics"
+                element={<ProtectedRoute allowedRoles={['student']}><ProgressAnalytics /></ProtectedRoute>}
+              />
+              <Route
+                path="/urdu-keyboard"
+                element={<ProtectedRoute allowedRoles={['student']}><UrduKeyboardGuide /></ProtectedRoute>}
+              />
+              <Route
                 path="/speed-test"
                 element={
                   <ProtectedRoute allowedRoles={['student']}>
