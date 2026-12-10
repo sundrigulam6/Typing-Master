@@ -6,6 +6,7 @@ import { useLanguage } from '../../context/LanguageContext.tsx';
 import { useAppStore } from '../../hooks/useAppStore.ts';
 import { flushPendingSaves, saveLevelResult } from '../../lib/appStore.ts';
 import { playKeyClick, playLevelCompleteChime } from '../../lib/soundEffects.ts';
+import { convertPhysicalInput } from '../../lib/keyboardLayouts.ts';
 import {
   calculateAccuracy,
   calculateWpm,
@@ -379,14 +380,20 @@ export default function TypingPractice() {
                 setTypedText(e.target.value);
                 return;
               }
-              handleInputChange(e.target.value);
+              const inputValue = activeLanguage.code === 'ur'
+                ? convertPhysicalInput(e.target.value, activeLanguage.code)
+                : e.target.value;
+              handleInputChange(inputValue);
             }}
             onCompositionStart={() => {
               isComposingRef.current = true;
             }}
             onCompositionEnd={(e) => {
               isComposingRef.current = false;
-              handleInputChange(e.currentTarget.value);
+              const inputValue = activeLanguage.code === 'ur'
+                ? convertPhysicalInput(e.currentTarget.value, activeLanguage.code)
+                : e.currentTarget.value;
+              handleInputChange(inputValue);
             }}
             aria-label="Typing input area"
             autoCapitalize="none"
