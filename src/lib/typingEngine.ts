@@ -40,14 +40,21 @@ export function splitCodePoints(str: string): string[] {
 }
 
 /** Split text into user-perceived characters so Indic combining marks stay with their base letter. */
+export function normalizeTypedText(str: string): string {
+  // Canonical Unicode normalization prevents visually identical Urdu/Arabic/Indic
+  // characters from being marked wrong solely because their code-point sequence differs.
+  return str.normalize('NFC');
+}
+
 export function splitGraphemes(str: string): string[] {
+  const normalized = normalizeTypedText(str);
   if (typeof Intl.Segmenter === 'function') {
     return Array.from(
-      new Intl.Segmenter(undefined, { granularity: 'grapheme' }).segment(str),
+      new Intl.Segmenter(undefined, { granularity: 'grapheme' }).segment(normalized),
       (part) => part.segment,
     );
   }
-  return Array.from(str);
+  return Array.from(normalized);
 }
 
 export function defaultTargetWpm(roundNumber: number): number {
