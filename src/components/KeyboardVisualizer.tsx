@@ -33,8 +33,8 @@ const HANDS_SEQUENCE: { zone: FingerZone; label: string; height: string }[] = [
 
 const NUMBER_ROW: KeyCell[] = [
   { code: '`', label: '`', shiftLabel: '~', finger: 'left-pinky' },
-  ...['1','2','3','4','5'].map((n, i) => ({ code: n, label: n, shiftLabel: '!@#$%'.[i], finger: (['left-pinky','left-ring','left-middle','left-index','left-index'] as FingerZone[])[i] })),
-  ...['6','7','8','9','0'].map((n, i) => ({ code: n, label: n, shiftLabel: '^&*()'.[i], finger: (['right-index','right-index','right-middle','right-ring','right-pinky'] as FingerZone[])[i] })),
+  ...['1','2','3','4','5'].map((n, i) => ({ code: n, label: n, shiftLabel: '!@#$%'[i], finger: (['left-pinky','left-ring','left-middle','left-index','left-index'] as FingerZone[])[i] })),
+  ...['6','7','8','9','0'].map((n, i) => ({ code: n, label: n, shiftLabel: '^&*()'[i], finger: (['right-index','right-index','right-middle','right-ring','right-pinky'] as FingerZone[])[i] })),
   { code: '-', label: '-', shiftLabel: '_', finger: 'right-pinky' },
   { code: '=', label: '=', shiftLabel: '+', finger: 'right-pinky' },
 ];
