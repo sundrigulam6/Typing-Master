@@ -267,6 +267,7 @@ export function StudentShell({ children }: { children: React.ReactNode }) {
   const navItems: NavItem[] = [
     { to: '/dashboard', label: t.nav.dashboard, icon: 'dashboard', end: true },
     { to: '/rounds', label: t.nav.rounds, icon: 'map' },
+    { to: '/speed-test', label: 'Speed Test', icon: 'speed' },
     { to: '/badges', label: t.nav.badges, icon: 'military_tech' },
     { to: '/certificate', label: t.nav.certificate, icon: 'workspace_premium' },
     { to: '/profile', label: t.nav.profile, icon: 'person' },
