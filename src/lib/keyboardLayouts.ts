@@ -232,3 +232,21 @@ export const FINGER_LABELS: Record<FingerZone, string> = {
   'right-ring': 'Right Ring',
   'right-pinky': 'Right Pinky',
 };
+
+/**
+ * Convert Latin physical-key input into the selected script overlay.
+ * This lets Urdu lessons work even when the operating system keyboard is
+ * still set to English. Existing native-script input is left untouched.
+ */
+export function convertPhysicalInput(value: string, languageCode: string): string {
+  const overlay = SCRIPT_OVERLAYS[languageCode];
+  if (!overlay) return value;
+  const shifted = SHIFT_OVERLAYS[languageCode] ?? {};
+  return Array.from(value).map((char) => {
+    if (/[a-z]/i.test(char)) {
+      const key = char.toLowerCase();
+      return char !== key ? (shifted[key] ?? overlay[key] ?? char) : (overlay[key] ?? char);
+    }
+    return char;
+  }).join('');
+}
