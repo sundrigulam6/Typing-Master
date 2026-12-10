@@ -1,14 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { StudentShell } from '../../components/AppShell.tsx';
-import { useAuth } from '../../context/AuthContext.tsx';
 import { useLanguage } from '../../context/LanguageContext.tsx';
 import { normalizeTypedText } from '../../lib/typingEngine.ts';
 
 const ROUND_SECONDS = 60;
 
 export default function TypingArcade() {
-  const { user } = useAuth();
   const { activeLanguage } = useLanguage();
   const words = useMemo(() => activeLanguage.words.filter(Boolean), [activeLanguage]);
   const [seconds, setSeconds] = useState(ROUND_SECONDS);
