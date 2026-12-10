@@ -11,6 +11,7 @@ import {
   calculateWpm,
   defaultTargetWpm,
   generateLevelText,
+  normalizeTypedText,
   splitGraphemes,
 } from '../../lib/typingEngine.ts';
 
@@ -180,7 +181,7 @@ export default function TypingPractice() {
         updatedTotal += 1;
         const expected = targetChars[i];
         const actual = clampedChars[i];
-        if (actual === expected) {
+        if (normalizeTypedText(actual) === normalizeTypedText(expected)) {
           updatedCorrect += 1;
           if (soundEnabled) playKeyClick(true);
         } else {
