@@ -48,17 +48,14 @@ export default function SpeedTest() {
   useEffect(() => {
     if (!started || finished) return;
     const timer = window.setInterval(() => {
-      setRemainingSeconds((value) => {
-        if (value <= 1) {
-          window.clearInterval(timer);
-          setFinished(true);
-          return 0;
-        }
-        return value - 1;
-      });
+      setRemainingSeconds((value) => Math.max(0, value - 1));
     }, 1000);
     return () => window.clearInterval(timer);
   }, [started, finished]);
+
+  useEffect(() => {
+    if (started && remainingSeconds === 0) setFinished(true);
+  }, [started, remainingSeconds]);
 
   const handleChange = (value: string) => {
     if (finished) return;
@@ -133,7 +130,7 @@ export default function SpeedTest() {
               className="absolute inset-0 w-full h-full opacity-0 resize-none" />
             <div dir={activeLanguage.direction}
               className={'select-none break-words leading-[2.2] ' + (activeLanguage.direction === 'rtl' ? 'text-2xl' : 'font-mono text-lg')}>
-              {targetChars.slice(0, 700).map((char, index) => {
+              {targetChars.map((char, index) => {
                 let className = 'text-light-text-muted dark:text-dark-text-muted';
                 if (index < currentIndex) className = normalizeTypedText(typedChars[index] || '') === normalizeTypedText(char)
                   ? 'text-success bg-success-tint/50 dark:bg-green-950/50' : 'text-error bg-error-tint dark:bg-red-950/60 underline';
