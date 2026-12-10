@@ -129,11 +129,12 @@ const QWERTZ_ROWS: KeyCell[][] = [
 ];
 
 // Script overlays for non-Latin keyboards mapped to physical key positions
+// Base and Shift faces for InPage-style Urdu plus script overlays.
 const SCRIPT_OVERLAYS: Record<string, Record<string, string>> = {
   ur: {
-    q: 'ق', w: 'و', e: 'ع', r: 'ر', t: 'ت', y: 'ے', u: 'ئ', i: 'ی', o: 'ہ', p: 'پ',
+    q: 'ق', w: 'و', e: 'ع', r: 'ر', t: 'ت', y: 'ے', u: 'ء', i: 'ی', o: 'ہ', p: 'پ',
     a: 'ا', s: 'س', d: 'د', f: 'ف', g: 'گ', h: 'ح', j: 'ج', k: 'ک', l: 'ل', ';': '؛',
-    z: 'ز', x: 'ش', c: 'چ', v: 'ط', b: 'ب', n: 'ن', m: 'م', ',': '،', '.': '۔', '/': '؟',
+    z: 'ز', x: 'ش', c: 'چ', v: 'ط', b: 'ب', n: 'ن', m: 'م', ',': '،', '.': '۔', '/': '/',
   },
   ar: {
     q: 'ض', w: 'ص', e: 'ث', r: 'ق', t: 'ف', y: 'غ', u: 'ع', i: 'ه', o: 'خ', p: 'ح',
@@ -162,22 +163,26 @@ const SCRIPT_OVERLAYS: Record<string, Record<string, string>> = {
   },
 };
 
+const SHIFT_OVERLAYS: Record<string, Record<string, string>> = {
+  ur: {
+    r: 'ڑ', t: 'ٹ', u: 'ئ', o: 'ۃ', a: 'آ', s: 'ص', d: 'ڈ', g: 'غ', h: 'ھ',
+    j: 'ض', k: 'خ', z: 'ذ', x: 'ژ', c: 'ث', v: 'ظ', n: 'ں', ';': ':', '/': '؟',
+  },
+};
+
 export function getKeyboardRows(layout: KeyboardLayout, languageCode: string): KeyCell[][] {
   const baseRows =
     layout === 'azerty' ? AZERTY_ROWS : layout === 'qwertz' ? QWERTZ_ROWS : QWERTY_ROWS;
   const overlay = SCRIPT_OVERLAYS[languageCode];
   if (!overlay) return baseRows;
 
+  const shifted = SHIFT_OVERLAYS[languageCode] ?? {};
   return baseRows.map((row) =>
     row.map((cell) => {
       if (cell.code === ' ') return cell;
       const mapped = overlay[cell.code];
       if (!mapped) return cell;
-      return {
-        ...cell,
-        code: mapped.toLowerCase(),
-        label: mapped,
-      };
+      return { ...cell, label: mapped, shiftLabel: shifted[cell.code] };
     }),
   );
 }
@@ -196,7 +201,7 @@ export function getTargetKeyInfo(
   const rows = getKeyboardRows(layout, languageCode);
   for (const row of rows) {
     for (const cell of row) {
-      if (cell.code === normalized || cell.label.toLowerCase() === normalized) {
+      if (cell.code === normalized || cell.label.toLowerCase() === normalized || cell.shiftLabel?.toLowerCase() === normalized) {
         return { matchedCode: cell.code, finger: cell.finger, label: cell.label };
       }
     }
