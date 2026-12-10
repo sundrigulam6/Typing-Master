@@ -106,6 +106,27 @@ export default function StudentDashboard() {
           </div>
         </section>
 
+        <section className="grid grid-cols-1 sm:grid-cols-3 gap-3" aria-label="More typing tools">
+          <Link to="/speed-test" className="rounded-xl border border-light-border dark:border-dark-border bg-light-surface dark:bg-dark-surface p-4 hover:border-primary transition-colors">
+            <span className="material-symbols-outlined text-primary text-2xl">speed</span>
+            <div className="font-semibold mt-2">Typing Speed Test</div>
+            <p className="text-body-sm text-light-text-secondary dark:text-dark-text-secondary">Measure your WPM and accuracy.</p>
+          </Link>
+          <Link to="/arcade" className="rounded-xl border border-light-border dark:border-dark-border bg-light-surface dark:bg-dark-surface p-4 hover:border-primary transition-colors">
+            <span className="material-symbols-outlined text-primary text-2xl">sports_esports</span>
+            <div className="font-semibold mt-2">Typing Arcade</div>
+            <p className="text-body-sm text-light-text-secondary dark:text-dark-text-secondary">Play a one-minute word challenge.</p>
+          </Link>
+          <Link to="/analytics" className="rounded-xl border border-light-border dark:border-dark-border bg-light-surface dark:bg-dark-surface p-4 hover:border-primary transition-colors">
+            <span className="material-symbols-outlined text-primary text-2xl">analytics</span>
+            <div className="font-semibold mt-2">30-Day Analytics</div>
+            <p className="text-body-sm text-light-text-secondary dark:text-dark-text-secondary">Review your monthly practice progress.</p>
+          </Link>
+        </section>
+        <Link to="/urdu-keyboard" className="inline-flex items-center gap-2 text-primary hover:underline text-sm">
+          <span className="material-symbols-outlined text-lg">keyboard</span> Urdu Standard keyboard reference
+        </Link>
+
         <section className="grid grid-cols-2 lg:grid-cols-4 gap-md" aria-label="Your typing statistics">
           {[
             { label: t.dashboard.totalStars, value: <>{langStars}<span className="text-body-sm font-medium text-light-text-muted dark:text-dark-text-muted">/450</span></>, icon: 'star', color: 'text-star-amber' },
