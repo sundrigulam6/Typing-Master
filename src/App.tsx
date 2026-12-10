@@ -19,6 +19,9 @@ import RoundsMap from './pages/student/RoundsMap.tsx';
 import StudentDashboard from './pages/student/StudentDashboard.tsx';
 import SpeedTest from './pages/student/SpeedTest.tsx';
 import TypingPractice from './pages/student/TypingPractice.tsx';
+import TypingArcade from './pages/student/TypingArcade.tsx';
+import ProgressAnalytics from './pages/student/ProgressAnalytics.tsx';
+import UrduKeyboardGuide from './pages/student/UrduKeyboardGuide.tsx';
 
 function RootRedirect() {
   const { loading } = useAuth();
