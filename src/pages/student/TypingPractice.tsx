@@ -87,7 +87,10 @@ export default function TypingPractice() {
   const currentIndex = typedChars.length;
   const nextChar = targetChars[currentIndex];
 
-  const liveWpm = calculateWpm(currentIndex, Math.max(elapsedSeconds, 1));
+  const liveWpm = calculateWpm(correctKeystrokes, Math.max(elapsedSeconds, 1));
+  const grossWpm = calculateWpm(totalKeystrokes, Math.max(elapsedSeconds, 1));
+  const liveErrors = Math.max(0, totalKeystrokes - correctKeystrokes);
+  const liveCpm = Math.round((currentIndex * 60) / Math.max(elapsedSeconds, 1));
   const liveAccuracy = calculateAccuracy(correctKeystrokes, totalKeystrokes);
   const progressPct = targetChars.length
     ? Math.min(100, Math.round((currentIndex / targetChars.length) * 100))
@@ -345,7 +348,8 @@ export default function TypingPractice() {
       </header>
 
       {/* Main Practice Arena */}
-      <main className="flex-1 max-w-[1000px] w-full mx-auto p-md lg:p-xl flex flex-col justify-center gap-6">
+      <main className="flex-1 max-w-[1280px] w-full mx-auto p-md lg:p-xl grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_280px] gap-5 lg:gap-6 items-start">
+        <div className="min-w-0 flex flex-col justify-center gap-6">
         {/* Progress Bar */}
         <div className="space-y-1.5">
           <div className="flex justify-between text-label-md text-light-text-secondary dark:text-dark-text-secondary tabular-nums">
@@ -435,6 +439,53 @@ export default function TypingPractice() {
           showFingerGuide={showFingerGuide}
           nextKeyLabel={t.practice.nextKey}
         />
+
+        </div>
+        {/* Live Performance panel */}
+        <aside className="w-full rounded-xl border border-light-border dark:border-dark-border bg-light-surface dark:bg-dark-surface p-4 shadow-sm lg:sticky lg:top-4" aria-live="polite">
+          <div className="flex items-center justify-between border-b border-light-border dark:border-dark-border pb-3 mb-3">
+            <div className="flex items-center gap-2 font-bold">
+              <span className="material-symbols-outlined text-primary">monitoring</span>
+              <span>Live Performance</span>
+            </div>
+            <span className={`inline-flex items-center gap-1 rounded-full px-2 py-1 text-[10px] font-bold tracking-wide ${started && !paused && !finished ? 'bg-success-tint text-success' : 'bg-light-surface-alt dark:bg-dark-surface-alt text-light-text-muted'}`}>
+              <span className={`h-1.5 w-1.5 rounded-full ${started && !paused && !finished ? 'bg-success animate-pulse' : 'bg-light-text-muted'}`} />
+              {finished ? 'DONE' : paused ? 'PAUSED' : started ? 'LIVE' : 'READY'}
+            </span>
+          </div>
+          <div className="grid grid-cols-2 gap-2">
+            <div className="rounded-lg bg-light-surface-alt dark:bg-dark-surface-alt p-3">
+              <div className="text-[10px] font-semibold uppercase tracking-wide text-light-text-secondary dark:text-dark-text-secondary">Net Speed</div>
+              <div className="mt-1 text-2xl font-bold text-primary tabular-nums">{liveWpm}<span className="ml-1 text-xs font-medium">WPM</span></div>
+            </div>
+            <div className="rounded-lg bg-light-surface-alt dark:bg-dark-surface-alt p-3">
+              <div className="text-[10px] font-semibold uppercase tracking-wide text-light-text-secondary dark:text-dark-text-secondary">Accuracy</div>
+              <div className="mt-1 text-2xl font-bold text-success tabular-nums">{started ? liveAccuracy : 0}<span className="ml-1 text-xs font-medium">%</span></div>
+            </div>
+            <div className="rounded-lg bg-light-surface-alt dark:bg-dark-surface-alt p-3">
+              <div className="text-[10px] font-semibold uppercase tracking-wide text-light-text-secondary dark:text-dark-text-secondary">Gross Speed</div>
+              <div className="mt-1 text-2xl font-bold tabular-nums">{grossWpm}<span className="ml-1 text-xs font-medium">WPM</span></div>
+            </div>
+            <div className="rounded-lg bg-light-surface-alt dark:bg-dark-surface-alt p-3">
+              <div className="text-[10px] font-semibold uppercase tracking-wide text-light-text-secondary dark:text-dark-text-secondary">Errors</div>
+              <div className="mt-1 text-2xl font-bold text-error tabular-nums">{liveErrors}</div>
+            </div>
+          </div>
+          <div className="mt-4 space-y-3 text-sm">
+            <div className="flex items-center justify-between gap-3">
+              <span className="flex items-center gap-2 text-light-text-secondary dark:text-dark-text-secondary"><span className="material-symbols-outlined text-success text-base">check_circle</span>Correct Characters</span>
+              <strong className="tabular-nums">{correctKeystrokes} / {totalKeystrokes}</strong>
+            </div>
+            <div className="flex items-center justify-between gap-3">
+              <span className="flex items-center gap-2 text-light-text-secondary dark:text-dark-text-secondary"><span className="material-symbols-outlined text-primary text-base">schedule</span>Time</span>
+              <strong className="tabular-nums">{formatTime(elapsedSeconds)}</strong>
+            </div>
+            <div className="flex items-center justify-between gap-3">
+              <span className="flex items-center gap-2 text-light-text-secondary dark:text-dark-text-secondary"><span className="material-symbols-outlined text-purple-500 text-base">speed</span>CPM</span>
+              <strong className="tabular-nums">{liveCpm}</strong>
+            </div>
+          </div>
+        </aside>
       </main>
 
       {/* Pause Modal Overlay */}
