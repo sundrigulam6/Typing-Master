@@ -17,6 +17,7 @@ import LevelsGrid from './pages/student/LevelsGrid.tsx';
 import ProfileSettings from './pages/student/ProfileSettings.tsx';
 import RoundsMap from './pages/student/RoundsMap.tsx';
 import StudentDashboard from './pages/student/StudentDashboard.tsx';
+import SpeedTest from './pages/student/SpeedTest.tsx';
 import TypingPractice from './pages/student/TypingPractice.tsx';
 
 function RootRedirect() {
@@ -72,6 +73,14 @@ export default function App() {
                 element={
                   <ProtectedRoute allowedRoles={['student']}>
                     <LevelsGrid />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/speed-test"
+                element={
+                  <ProtectedRoute allowedRoles={['student']}>
+                    <SpeedTest />
                   </ProtectedRoute>
                 }
               />
