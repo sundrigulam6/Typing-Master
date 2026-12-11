@@ -23,6 +23,7 @@ export default function TypingArcade() {
   const savedRunRef = useRef(false);
   const [saveStatus, setSaveStatus] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle');
   const currentWord = words.length ? words[index % words.length] : '';
+  const accuracy = correct + errors ? Math.round((correct / (correct + errors)) * 100) : 100;
 
   useEffect(() => {
     if (!started || finished) return;
@@ -81,7 +82,6 @@ export default function TypingArcade() {
   };
 
   const wpm = Math.round(correct);
-  const accuracy = correct + errors ? Math.round((correct / (correct + errors)) * 100) : 100;
 
   return (
     <StudentShell>
