@@ -2,12 +2,15 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { StudentShell } from '../../components/AppShell.tsx';
 import { useLanguage } from '../../context/LanguageContext.tsx';
+import { useAuth } from '../../context/AuthContext.tsx';
+import { flushPendingSaves, saveChallengeResult } from '../../lib/appStore.ts';
 import { normalizeTypedText } from '../../lib/typingEngine.ts';
 
 const ROUND_SECONDS = 60;
 
 export default function TypingArcade() {
   const { activeLanguage } = useLanguage();
+  const { user } = useAuth();
   const words = useMemo(() => activeLanguage.words.filter(Boolean), [activeLanguage]);
   const [seconds, setSeconds] = useState(ROUND_SECONDS);
   const [started, setStarted] = useState(false);
@@ -17,6 +20,8 @@ export default function TypingArcade() {
   const [correct, setCorrect] = useState(0);
   const [errors, setErrors] = useState(0);
   const inputRef = useRef<HTMLInputElement | null>(null);
+  const savedRunRef = useRef(false);
+  const [saveStatus, setSaveStatus] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle');
   const currentWord = words.length ? words[index % words.length] : '';
 
   useEffect(() => {
@@ -28,6 +33,29 @@ export default function TypingArcade() {
   useEffect(() => {
     if (started && seconds === 0) setFinished(true);
   }, [started, seconds]);
+
+  useEffect(() => {
+    if (!finished || !user?.id || savedRunRef.current) return;
+    savedRunRef.current = true;
+    setSaveStatus('saving');
+    try {
+      saveChallengeResult({
+        id: `arcade-${user.id}-${Date.now()}`,
+        activity: 'typing_arcade',
+        language_code: activeLanguage.code,
+        duration_seconds: ROUND_SECONDS - seconds,
+        wpm: Math.round(correct * 60 / Math.max(1, ROUND_SECONDS - seconds)),
+        accuracy,
+        errors_count: errors,
+        chars_typed: correct + errors,
+        correct_words: correct,
+        completed_at: new Date().toISOString(),
+      });
+      void flushPendingSaves().then(() => setSaveStatus('saved')).catch(() => setSaveStatus('error'));
+    } catch {
+      setSaveStatus('error');
+    }
+  }, [finished, user?.id, activeLanguage.code, seconds, correct, errors, accuracy]);
 
   const submitWord = () => {
     if (!value.trim() || finished || !currentWord) return;
@@ -47,6 +75,8 @@ export default function TypingArcade() {
     setValue('');
     setCorrect(0);
     setErrors(0);
+    savedRunRef.current = false;
+    setSaveStatus('idle');
     window.setTimeout(() => inputRef.current?.focus(), 50);
   };
 
@@ -75,10 +105,10 @@ export default function TypingArcade() {
             <button type="button" onClick={submitWord} disabled={finished || !value.trim()} className="px-6 py-3 rounded-lg bg-primary text-on-primary font-semibold disabled:opacity-50">Submit</button>
           </div>
           <div className="flex flex-wrap items-center justify-between gap-3 text-body-sm text-light-text-secondary"><span>Wrong words: {errors}</span><span>{started ? 'Keep going!' : 'Start typing to begin the timer.'}</span></div>
-          {finished && <div className="rounded-xl border border-success/30 bg-success-tint/30 dark:bg-green-950/20 p-4 text-center space-y-2"><h2 className="text-title-lg font-bold">Your result</h2><p>{correct} correct words · {errors} mistakes · {accuracy}% accuracy</p><p className="font-semibold">{wpm} correct words per minute</p></div>}
+          {finished && <div className="rounded-xl border border-success/30 bg-success-tint/30 dark:bg-green-950/20 p-4 text-center space-y-2"><h2 className="text-title-lg font-bold">Your result</h2><p>{correct} correct words · {errors} mistakes · {accuracy}% accuracy</p><p className="font-semibold">{wpm} correct words per minute</p><p className="text-xs text-light-text-secondary dark:text-dark-text-secondary" role="status">{saveStatus === 'saving' ? 'Saving your result to your account…' : saveStatus === 'saved' ? 'Result saved to your account.' : saveStatus === 'error' ? 'Could not confirm cloud saving. Please check your connection and try again.' : ''}</p></div>}
           <div className="flex justify-end"><button type="button" onClick={reset} className="px-5 py-2.5 rounded-lg border border-light-border dark:border-dark-border font-semibold">{finished ? 'Play again' : 'Restart challenge'}</button></div>
         </section>
-        <p className="text-xs text-light-text-muted dark:text-dark-text-muted">Arcade scores are a practice challenge and are not added to lesson stars or certificates.</p>
+        <p className="text-xs text-light-text-muted dark:text-dark-text-muted">Your Arcade results are saved separately from lesson stars and certificates.</p>
       </div>
     </StudentShell>
   );
