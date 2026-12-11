@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://typing-master-2cb.pages.dev/sitemap.xml
