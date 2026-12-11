@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { KeyboardVisualizer } from '../../components/KeyboardVisualizer.tsx';
 import { StudentShell } from '../../components/AppShell.tsx';
 import { useAuth } from '../../context/AuthContext.tsx';
+import { flushPendingSaves, saveChallengeResult } from '../../lib/appStore.ts';
 import { useLanguage } from '../../context/LanguageContext.tsx';
 import { calculateAccuracy, calculateWpm, normalizeTypedText, splitGraphemes } from '../../lib/typingEngine.ts';
 
@@ -18,6 +19,8 @@ export default function SpeedTest() {
   const [finished, setFinished] = useState(false);
   const inputRef = useRef<HTMLTextAreaElement | null>(null);
   const composingRef = useRef(false);
+  const savedRunRef = useRef(false);
+  const [saveStatus, setSaveStatus] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle');
 
   const targetText = useMemo(() => {
     const source = [...activeLanguage.lines, ...activeLanguage.paragraphs].filter(Boolean).join(' ');
@@ -41,6 +44,8 @@ export default function SpeedTest() {
     setTypedText('');
     setStarted(false);
     setFinished(false);
+    savedRunRef.current = false;
+    setSaveStatus('idle');
     setRemainingSeconds(durationMinutes * 60);
     window.setTimeout(() => inputRef.current?.focus(), 80);
   }, [activeLanguage.code, durationMinutes]);
@@ -57,6 +62,28 @@ export default function SpeedTest() {
     if (started && remainingSeconds === 0) setFinished(true);
   }, [started, remainingSeconds]);
 
+  useEffect(() => {
+    if (!finished || !user?.id || savedRunRef.current) return;
+    savedRunRef.current = true;
+    setSaveStatus('saving');
+    try {
+      saveChallengeResult({
+        id: `speed-${user.id}-${Date.now()}`,
+        activity: 'speed_test',
+        language_code: activeLanguage.code,
+        duration_seconds: durationMinutes * 60 - remainingSeconds,
+        wpm,
+        accuracy,
+        errors_count: errors,
+        chars_typed: typedChars.length,
+        completed_at: new Date().toISOString(),
+      });
+      void flushPendingSaves().then(() => setSaveStatus('saved')).catch(() => setSaveStatus('error'));
+    } catch {
+      setSaveStatus('error');
+    }
+  }, [finished, user?.id, activeLanguage.code, durationMinutes, remainingSeconds, wpm, accuracy, errors, typedChars.length]);
+
   const handleChange = (value: string) => {
     if (finished) return;
     const next = splitGraphemes(value).slice(0, targetChars.length).join('');
@@ -69,6 +96,8 @@ export default function SpeedTest() {
     setTypedText('');
     setStarted(false);
     setFinished(false);
+    savedRunRef.current = false;
+    setSaveStatus('idle');
     setRemainingSeconds(durationMinutes * 60);
     window.setTimeout(() => inputRef.current?.focus(), 50);
   };
@@ -139,7 +168,7 @@ export default function SpeedTest() {
               })}
             </div>
             {!started && <p className="mt-4 text-center text-body-sm text-light-text-muted">Click here and start typing to begin the timer.</p>}
-            {finished && <p className="mt-4 text-center text-label-lg font-semibold text-success">Test complete. Your result is shown above.</p>}
+            {finished && <div className="mt-4 text-center"><p className="text-label-lg font-semibold text-success">Test complete. Your result is shown above.</p><p className="text-xs text-light-text-secondary dark:text-dark-text-secondary" role="status">{saveStatus === 'saving' ? 'Saving your result to your account…' : saveStatus === 'saved' ? 'Result saved to your account.' : saveStatus === 'error' ? 'Could not confirm cloud saving. Please check your connection and try again.' : ''}</p></div>}
           </div>
           <KeyboardVisualizer nextChar={nextChar} layout={user?.keyboard_layout ?? 'qwerty'}
             languageCode={activeLanguage.code} showKeyboard showFingerGuide nextKeyLabel="Next key" />
