@@ -33,6 +33,20 @@ import { isSupabaseConfigured, siteUrl, supabase } from './supabaseClient.ts';
 const LEGACY_STORAGE_KEY = 'typing_master_store_v1';
 const STORAGE_KEY = 'typing_master_data_v2';
 
+export interface ChallengeResult {
+  id: string;
+  user_id: string;
+  activity: 'speed_test' | 'typing_arcade';
+  language_code: string;
+  duration_seconds: number;
+  wpm: number;
+  accuracy: number;
+  errors_count: number;
+  chars_typed: number;
+  correct_words?: number;
+  completed_at: string;
+}
+
 export interface AppDatabaseState {
   currentUserId: string | null;
   profiles: Profile[];
@@ -41,6 +55,7 @@ export interface AppDatabaseState {
   levels: Level[];
   progress: UserProgress[];
   sessions: PracticeSession[];
+  challengeResults: ChallengeResult[];
   streaks: Record<string, UserStreak>;
   badges: Badge[];
   userBadges: UserBadge[];
@@ -58,6 +73,7 @@ function createInitialState(): AppDatabaseState {
     levels: structuredClone(SEED_LEVELS),
     progress: [],
     sessions: [],
+    challengeResults: [],
     streaks: {},
     badges: structuredClone(SEED_BADGES),
     userBadges: [],
@@ -122,6 +138,19 @@ export async function flushPendingSaves(): Promise<void> {
 
 export function getStoreSnapshot(): AppDatabaseState {
   return state;
+}
+
+export function saveChallengeResult(result: Omit<ChallengeResult, 'user_id'> & { user_id?: string }): void {
+  const userId = state.currentUserId;
+  if (!userId || (result.user_id && result.user_id !== userId)) {
+    throw new Error('Your student session is not ready. Please try again.');
+  }
+  const savedResult: ChallengeResult = { ...result, user_id: userId };
+  state = {
+    ...state,
+    challengeResults: [savedResult, ...state.challengeResults.filter((item) => item.id !== savedResult.id)].slice(0, 500),
+  };
+  persistState();
 }
 
 export function subscribeStore(listener: () => void): () => void {
@@ -227,6 +256,7 @@ export async function syncAuthenticatedProfile(user: User): Promise<Profile> {
     levels: saved?.levels?.length ? saved.levels : fallback.levels,
     progress: (saved?.progress ?? []).filter((p) => p.user_id === userId),
     sessions: (saved?.sessions ?? []).filter((s) => s.user_id === userId),
+    challengeResults: (saved?.challengeResults ?? []).filter((r) => r.user_id === userId),
     streaks: saved?.streaks?.[userId] ? { [userId]: saved.streaks[userId] } : {},
     badges: saved?.badges?.length ? saved.badges : fallback.badges,
     userBadges: (saved?.userBadges ?? []).filter((b) => b.user_id === userId),
