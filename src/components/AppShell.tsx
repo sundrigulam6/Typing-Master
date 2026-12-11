@@ -57,6 +57,31 @@ function AdsterraSidebarBanner() {
   );
 }
 
+function AdsterraNativeBanner() {
+  useEffect(() => {
+    const container = document.getElementById('adsterra-native-banner');
+    if (!container) return;
+
+    const loader = document.createElement('script');
+    loader.src = 'https://bauval.org/21/5cef06267b8728f36576cbe772a273e4';
+    loader.async = true;
+    loader.setAttribute('fetchpriority', 'high');
+    loader.setAttribute('data-cfasync', 'false');
+    container.appendChild(loader);
+
+    return () => {
+      loader.remove();
+      container.replaceChildren();
+    };
+  }, []);
+
+  return (
+    <section className="mt-8 pt-5 border-t border-light-border dark:border-dark-border" aria-label="Sponsored content">
+      <div id="adsterra-native-banner" className="w-full min-h-[90px]" />
+    </section>
+  );
+}
+
 function BaseShell({
   children,
   navItems,
@@ -280,6 +305,7 @@ function BaseShell({
             </button>
           </div>
           {children}
+          <AdsterraNativeBanner />
         </div>
       </main>
 
@@ -359,7 +385,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
     { to: '/admin/users', label: t.nav.manageUsers, icon: 'manage_accounts' },
     { to: '/admin/languages', label: t.nav.manageLanguages, icon: 'translate' },
     { to: '/admin/rounds-levels', label: t.nav.manageRounds, icon: 'tune' },
-    { to: '/admin/badges', label: t.nav.manageBadges, icon: 'military_tech' },
+    { to: '/admin/badges', label: t.nav.badges, icon: 'military_tech' },
     { to: '/admin/analytics', label: t.nav.analytics, icon: 'analytics' },
   ];
   const mobileTabs = navItems.slice(0, 5);
