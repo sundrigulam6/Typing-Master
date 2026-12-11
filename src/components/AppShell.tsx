@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.tsx';
 import { useLanguage } from '../context/LanguageContext.tsx';
@@ -10,6 +10,51 @@ interface NavItem {
   label: string;
   icon: string;
   end?: boolean;
+}
+
+function AdsterraSidebarBanner() {
+  useEffect(() => {
+    const container = document.getElementById('adsterra-sidebar-banner');
+    if (!container) return;
+
+    const adWindow = window as Window & {
+      atOptions?: {
+        key: string;
+        format: string;
+        height: number;
+        width: number;
+        params: Record<string, never>;
+      };
+    };
+
+    adWindow.atOptions = {
+      key: 'a7452c0e526c2a6c64502123d20f467f',
+      format: 'iframe',
+      height: 600,
+      width: 160,
+      params: {},
+    };
+
+    const loader = document.createElement('script');
+    loader.src = 'https://bauval.org/22/a7452c0e526c2a6c64502123d20f467f';
+    loader.async = true;
+    loader.setAttribute('data-cfasync', 'false');
+    container.appendChild(loader);
+
+    return () => {
+      loader.remove();
+      container.replaceChildren();
+      delete adWindow.atOptions;
+    };
+  }, []);
+
+  return (
+    <aside className="hidden xl:flex w-[176px] shrink-0 justify-center pt-8 pe-4" aria-label="Advertisement">
+      <div className="sticky top-6 w-[160px] h-[600px] overflow-hidden">
+        <div id="adsterra-sidebar-banner" className="w-[160px] h-[600px]" />
+      </div>
+    </aside>
+  );
 }
 
 function BaseShell({
@@ -237,6 +282,9 @@ function BaseShell({
           {children}
         </div>
       </main>
+
+      {/* Desktop Adsterra banner: kept outside the typing content column. */}
+      <AdsterraSidebarBanner />
 
       {/* Mobile Bottom Tab Bar */}
       <nav className="lg:hidden fixed bottom-0 inset-x-0 h-16 bg-light-surface dark:bg-dark-surface border-t border-light-border dark:border-dark-border z-30 flex items-center justify-around px-1">
