@@ -57,7 +57,7 @@ function AdsterraSidebarBanner() {
   );
 }
 
-function AdsterraNativeBanner() {
+export function AdsterraNativeBanner() {
   useEffect(() => {
     const container = document.getElementById('adsterra-native-banner');
     if (!container) return;
@@ -307,7 +307,6 @@ function BaseShell({
             </button>
           </div>
           {children}
-          <AdsterraNativeBanner />
         </div>
       </main>
 
