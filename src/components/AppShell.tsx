@@ -67,7 +67,9 @@ function AdsterraNativeBanner() {
     loader.async = true;
     loader.setAttribute('fetchpriority', 'high');
     loader.setAttribute('data-cfasync', 'false');
-    container.appendChild(loader);
+    // Adsterra's native snippet requires the loader script to be a sibling
+    // immediately before the target container, not nested inside that container.
+    container.parentNode?.insertBefore(loader, container);
 
     return () => {
       loader.remove();
