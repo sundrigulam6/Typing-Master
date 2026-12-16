@@ -14,6 +14,7 @@ interface NavItem {
 
 function AdsterraSidebarBanner() {
   useEffect(() => {
+    const media = window.matchMedia('(min-width: 1280px)');
     const container = document.getElementById('adsterra-sidebar-banner');
     if (!container) return;
 
@@ -26,25 +27,44 @@ function AdsterraSidebarBanner() {
         params: Record<string, never>;
       };
     };
+    let loader: HTMLScriptElement | null = null;
 
-    adWindow.atOptions = {
-      key: 'a7452c0e526c2a6c64502123d20f467f',
-      format: 'iframe',
-      height: 600,
-      width: 160,
-      params: {},
+    const mountBanner = () => {
+      // Do not request a 160x600 ad on phones/tablets where its slot is hidden.
+      if (!media.matches || loader) return;
+      adWindow.atOptions = {
+        key: 'a7452c0e526c2a6c64502123d20f467f',
+        format: 'iframe',
+        height: 600,
+        width: 160,
+        params: {},
+      };
+      loader = document.createElement('script');
+      loader.src = 'https://bauval.org/22/a7452c0e526c2a6c64502123d20f467f';
+      loader.async = true;
+      loader.setAttribute('data-cfasync', 'false');
+      container.appendChild(loader);
     };
 
-    const loader = document.createElement('script');
-    loader.src = 'https://bauval.org/22/a7452c0e526c2a6c64502123d20f467f';
-    loader.async = true;
-    loader.setAttribute('data-cfasync', 'false');
-    container.appendChild(loader);
-
-    return () => {
-      loader.remove();
+    const unmountBanner = () => {
+      loader?.remove();
+      loader = null;
       container.replaceChildren();
       delete adWindow.atOptions;
+    };
+
+    mountBanner();
+    media.addEventListener('change', () => {
+      if (media.matches) mountBanner();
+      else unmountBanner();
+    });
+
+    return () => {
+      media.removeEventListener('change', () => {
+        if (media.matches) mountBanner();
+        else unmountBanner();
+      });
+      unmountBanner();
     };
   }, []);
 
