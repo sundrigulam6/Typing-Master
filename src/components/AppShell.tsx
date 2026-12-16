@@ -53,17 +53,15 @@ function AdsterraSidebarBanner() {
       delete adWindow.atOptions;
     };
 
-    mountBanner();
-    media.addEventListener('change', () => {
+    const handleMediaChange = () => {
       if (media.matches) mountBanner();
       else unmountBanner();
-    });
+    };
+    mountBanner();
+    media.addEventListener('change', handleMediaChange);
 
     return () => {
-      media.removeEventListener('change', () => {
-        if (media.matches) mountBanner();
-        else unmountBanner();
-      });
+      media.removeEventListener('change', handleMediaChange);
       unmountBanner();
     };
   }, []);
