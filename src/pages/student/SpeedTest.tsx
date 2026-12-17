@@ -7,7 +7,7 @@ import { flushPendingSaves, saveChallengeResult } from '../../lib/appStore.ts';
 import { useLanguage } from '../../context/LanguageContext.tsx';
 import { calculateAccuracy, calculateWpm, normalizeTypedText, splitGraphemes } from '../../lib/typingEngine.ts';
 
-const DURATIONS = [1, 2, 3, 5];
+const DURATIONS = [1, 2, 3, 4, 5];
 
 export default function SpeedTest() {
   const { user } = useAuth();
@@ -26,11 +26,13 @@ export default function SpeedTest() {
     const source = [...activeLanguage.lines, ...activeLanguage.paragraphs].filter(Boolean).join(' ');
     const words = activeLanguage.words.filter(Boolean).join(' ');
     const base = source || words || activeLanguage.letters_pool.join(' ');
-    return (base + ' ').repeat(Math.max(1, Math.ceil(3200 / Math.max(1, base.length)))).slice(0, 3200);
+    return (base + ' ').repeat(Math.max(1, Math.ceil(50000 / Math.max(1, base.length)))).slice(0, 50000);
   }, [activeLanguage]);
   const targetChars = useMemo(() => splitGraphemes(targetText), [targetText]);
   const typedChars = useMemo(() => splitGraphemes(typedText), [typedText]);
-  const currentIndex = Math.min(typedChars.length, targetChars.length);
+  const currentIndex = typedChars.length;
+  const visibleStart = Math.max(0, currentIndex - 40);
+  const visibleTargetChars = targetChars.slice(visibleStart, Math.min(targetChars.length, currentIndex + 560));
   const nextChar = targetChars[currentIndex];
   const correctCount = typedChars.reduce((count, char, index) =>
     count + (normalizeTypedText(char) === normalizeTypedText(targetChars[index] || '') ? 1 : 0), 0);
@@ -89,7 +91,6 @@ export default function SpeedTest() {
     const next = splitGraphemes(value).slice(0, targetChars.length).join('');
     if (next.length > 0 && !started) setStarted(true);
     setTypedText(next);
-    if (splitGraphemes(next).length >= targetChars.length) setFinished(true);
   };
 
   const reset = () => {
@@ -159,7 +160,8 @@ export default function SpeedTest() {
               className="absolute inset-0 w-full h-full opacity-0 resize-none" />
             <div dir={activeLanguage.direction}
               className={'select-none break-words leading-[2.2] ' + (activeLanguage.direction === 'rtl' ? 'text-2xl' : 'font-mono text-lg')}>
-              {targetChars.map((char, index) => {
+              {visibleTargetChars.map((char, visibleIndex) => {
+                const index = visibleStart + visibleIndex;
                 let className = 'text-light-text-muted dark:text-dark-text-muted';
                 if (index < currentIndex) className = normalizeTypedText(typedChars[index] || '') === normalizeTypedText(char)
                   ? 'text-success bg-success-tint/50 dark:bg-green-950/50' : 'text-error bg-error-tint dark:bg-red-950/60 underline';
