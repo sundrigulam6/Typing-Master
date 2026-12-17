@@ -77,8 +77,7 @@ function AdsterraSidebarBanner() {
 
 export function AdsterraNativeBanner() {
   useEffect(() => {
-    // Native inventory is used on phones and tablets; wide desktop screens use the 160x600 unit.
-    if (window.matchMedia('(min-width: 1280px)').matches) return;
+    // Request the native unit on every screen size; the sidebar unit is an additional desktop placement.
     const container = document.getElementById('adsterra-native-banner');
     if (!container) return;
 
@@ -98,7 +97,7 @@ export function AdsterraNativeBanner() {
   }, []);
 
   return (
-    <section className="mt-8 pt-5 border-t border-light-border dark:border-dark-border xl:hidden" aria-label="Sponsored content">
+    <section className="mt-8 pt-5 border-t border-light-border dark:border-dark-border" aria-label="Sponsored content">
       <div id="adsterra-native-banner" className="w-full min-h-[90px]" />
     </section>
   );
