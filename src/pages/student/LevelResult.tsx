@@ -185,7 +185,7 @@ export default function LevelResult() {
             <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
               <Link
                 to={`/play/${roundNumber}/${levelNumber}`}
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-md border border-light-border dark:border-dark-border bg-light-surface dark:bg-dark-surface-alt hover:bg-light-surface-alt text-label-lg"
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-md border border-light-border dark:border-dark-border bg-light-surface dark:bg-dark-surface-alt text-light-text-primary dark:text-dark-text-primary hover:bg-light-surface-alt dark:hover:bg-dark-surface hover:text-primary dark:hover:text-blue-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary text-label-lg transition-colors"
               >
                 <span className="material-symbols-outlined text-[18px]">replay</span>
                 <span>{t.common.retry}</span>
