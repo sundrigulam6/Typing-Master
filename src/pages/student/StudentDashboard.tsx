@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { AdsterraNativeBanner, StudentShell } from '../../components/AppShell.tsx';
+import { StudentShell } from '../../components/AppShell.tsx';
 import { StarRow } from '../../components/StarRow.tsx';
 import { useAuth } from '../../context/AuthContext.tsx';
 import { useLanguage } from '../../context/LanguageContext.tsx';
@@ -105,8 +105,6 @@ export default function StudentDashboard() {
             </Link>
           </div>
         </section>
-
-        <AdsterraNativeBanner />
 
         <section className="grid grid-cols-1 sm:grid-cols-3 gap-3" aria-label="More typing tools">
           <Link to="/speed-test" className="rounded-xl border border-light-border dark:border-dark-border bg-light-surface dark:bg-dark-surface p-4 hover:border-primary transition-colors">
