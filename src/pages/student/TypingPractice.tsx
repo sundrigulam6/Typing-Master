@@ -414,7 +414,7 @@ export default function TypingPractice() {
             {targetChars.map((char, idx) => {
               let cls = 'text-light-text-muted dark:text-dark-text-muted';
               if (idx < currentIndex) {
-                const isRight = typedChars[idx] === char;
+                const isRight = normalizeTypedText(typedChars[idx] || '') === normalizeTypedText(char);
                 cls = isRight
                   ? 'text-success bg-success-tint/50 dark:bg-green-950/50 dark:text-green-300 rounded-[2px]'
                   : 'text-error bg-error-tint dark:bg-red-950/60 dark:text-red-300 underline decoration-error rounded-[2px]';
