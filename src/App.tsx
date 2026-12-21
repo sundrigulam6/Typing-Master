@@ -1,27 +1,26 @@
+import { lazy, Suspense } from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { ProtectedRoute } from './components/ProtectedRoute.tsx';
 import { AuthProvider, useAuth } from './context/AuthContext.tsx';
 import { LanguageProvider } from './context/LanguageContext.tsx';
 import { ThemeProvider } from './context/ThemeContext.tsx';
 
-// Public legal pages
-import PrivacyPolicy from './pages/public/PrivacyPolicy.tsx';
-import TermsOfService from './pages/public/TermsOfService.tsx';
-
-// Student Pages
-import BadgesStreaks from './pages/student/BadgesStreaks.tsx';
-import Certificate from './pages/student/Certificate.tsx';
-import LanguageSelection from './pages/student/LanguageSelection.tsx';
-import LevelResult from './pages/student/LevelResult.tsx';
-import LevelsGrid from './pages/student/LevelsGrid.tsx';
-import ProfileSettings from './pages/student/ProfileSettings.tsx';
-import RoundsMap from './pages/student/RoundsMap.tsx';
-import StudentDashboard from './pages/student/StudentDashboard.tsx';
-import SpeedTest from './pages/student/SpeedTest.tsx';
-import TypingPractice from './pages/student/TypingPractice.tsx';
-import TypingArcade from './pages/student/TypingArcade.tsx';
-import ProgressAnalytics from './pages/student/ProgressAnalytics.tsx';
-import UrduKeyboardGuide from './pages/student/UrduKeyboardGuide.tsx';
+// Load each page only when it is visited to keep the first screen lightweight.
+const PrivacyPolicy = lazy(() => import('./pages/public/PrivacyPolicy.tsx'));
+const TermsOfService = lazy(() => import('./pages/public/TermsOfService.tsx'));
+const BadgesStreaks = lazy(() => import('./pages/student/BadgesStreaks.tsx'));
+const Certificate = lazy(() => import('./pages/student/Certificate.tsx'));
+const LanguageSelection = lazy(() => import('./pages/student/LanguageSelection.tsx'));
+const LevelResult = lazy(() => import('./pages/student/LevelResult.tsx'));
+const LevelsGrid = lazy(() => import('./pages/student/LevelsGrid.tsx'));
+const ProfileSettings = lazy(() => import('./pages/student/ProfileSettings.tsx'));
+const RoundsMap = lazy(() => import('./pages/student/RoundsMap.tsx'));
+const StudentDashboard = lazy(() => import('./pages/student/StudentDashboard.tsx'));
+const SpeedTest = lazy(() => import('./pages/student/SpeedTest.tsx'));
+const TypingPractice = lazy(() => import('./pages/student/TypingPractice.tsx'));
+const TypingArcade = lazy(() => import('./pages/student/TypingArcade.tsx'));
+const ProgressAnalytics = lazy(() => import('./pages/student/ProgressAnalytics.tsx'));
+const UrduKeyboardGuide = lazy(() => import('./pages/student/UrduKeyboardGuide.tsx'));
 
 function RootRedirect() {
   const { loading } = useAuth();
@@ -35,6 +34,7 @@ export default function App() {
       <LanguageProvider>
         <AuthProvider>
           <BrowserRouter>
+            <Suspense fallback={<div className="min-h-screen flex items-center justify-center" role="status">Loading page…</div>}>
             <Routes>
               <Route path="/" element={<RootRedirect />} />
               {/* Legacy authentication URLs now go straight to the student dashboard. */}
@@ -142,6 +142,7 @@ export default function App() {
 
               <Route path="*" element={<Navigate to="/dashboard" replace />} />
             </Routes>
+            </Suspense>
           </BrowserRouter>
         </AuthProvider>
       </LanguageProvider>
