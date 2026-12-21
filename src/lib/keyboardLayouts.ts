@@ -133,7 +133,7 @@ const QWERTZ_ROWS: KeyCell[][] = [
 const SCRIPT_OVERLAYS: Record<string, Record<string, string>> = {
   ur: {
     q: 'ق', w: 'و', e: 'ع', r: 'ر', t: 'ت', y: 'ے', u: 'ء', i: 'ی', o: 'ہ', p: 'پ',
-    a: 'ا', s: 'س', d: 'د', f: 'ف', g: 'گ', h: 'ہ', j: 'ج', k: 'ک', l: 'ل', ';': '؛',
+    a: 'ا', s: 'س', d: 'د', f: 'ف', g: 'گ', h: 'ھ', j: 'ج', k: 'ک', l: 'ل', ';': '؛',
     z: 'ز', x: 'ش', c: 'چ', v: 'ط', b: 'ب', n: 'ن', m: 'م', ',': '،', '.': '۔', '/': '/',
   },
   ar: {
@@ -166,7 +166,8 @@ const SCRIPT_OVERLAYS: Record<string, Record<string, string>> = {
 const SHIFT_OVERLAYS: Record<string, Record<string, string>> = {
   ur: {
     r: 'ڑ', t: 'ٹ', u: 'ئ', o: 'ۃ', a: 'آ', s: 'ص', d: 'ڈ', g: 'غ', h: 'ھ',
-    j: 'ض', k: 'خ', z: 'ذ', x: 'ژ', c: 'ث', v: 'ظ', n: 'ں', ';': ':', '/': '؟',
+    j: 'ض', k: 'خ', z: 'ذ', x: 'ژ', c: 'ث', v: 'ظ', h: 'ح', n: 'ں', ';': ':', '/': '؟',
+    q: 'ْ', w: 'ّ', e: 'ٰ', y: 'َ', i: 'ِ', p: 'ُ', f: 'ً', b: 'ٓ', m: 'ٌ', l: 'ٖ',
   },
 };
 
