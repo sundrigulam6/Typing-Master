@@ -125,7 +125,7 @@ export default function TypingPractice() {
   ) => {
     setFinished(true);
     const finalDuration = Math.max(1, elapsedSeconds);
-    const finalWpm = calculateWpm(finalCharCount, finalDuration);
+    const finalWpm = calculateWpm(finalCorrectKeys, finalDuration);
     const finalAccuracy = calculateAccuracy(finalCorrectKeys, finalTotalKeys);
 
     if (!user) return;
