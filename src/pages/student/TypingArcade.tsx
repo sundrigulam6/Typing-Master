@@ -21,13 +21,23 @@ export default function TypingArcade() {
   const [errors, setErrors] = useState(0);
   const inputRef = useRef<HTMLInputElement | null>(null);
   const savedRunRef = useRef(false);
+  const endAtRef = useRef<number | null>(null);
   const [saveStatus, setSaveStatus] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle');
   const currentWord = words.length ? words[index % words.length] : '';
   const accuracy = correct + errors ? Math.round((correct / (correct + errors)) * 100) : 100;
 
   useEffect(() => {
     if (!started || finished) return;
-    const timer = window.setInterval(() => setSeconds((s) => Math.max(0, s - 1)), 1000);
+    const timer = window.setInterval(() => {
+      const endAt = endAtRef.current;
+      if (endAt === null) return;
+      const remaining = Math.max(0, Math.ceil((endAt - Date.now()) / 1000));
+      setSeconds(remaining);
+      if (remaining === 0) {
+        window.clearInterval(timer);
+        setFinished(true);
+      }
+    }, 200);
     return () => window.clearInterval(timer);
   }, [started, finished]);
 
@@ -60,7 +70,10 @@ export default function TypingArcade() {
 
   const submitWord = () => {
     if (!value.trim() || finished || !currentWord) return;
-    if (!started) setStarted(true);
+    if (!started) {
+      endAtRef.current = Date.now() + ROUND_SECONDS * 1000;
+      setStarted(true);
+    }
     if (normalizeTypedText(value.trim()) === normalizeTypedText(currentWord)) setCorrect((n) => n + 1);
     else setErrors((n) => n + 1);
     setIndex((n) => n + 1);
@@ -69,6 +82,7 @@ export default function TypingArcade() {
   };
 
   const reset = () => {
+    endAtRef.current = null;
     setSeconds(ROUND_SECONDS);
     setStarted(false);
     setFinished(false);
@@ -101,7 +115,13 @@ export default function TypingArcade() {
             <div className="text-4xl sm:text-5xl font-bold tracking-wide" dir={activeLanguage.direction}>{finished ? 'Challenge complete!' : currentWord}</div>
           </div>
           <div className="flex flex-col sm:flex-row gap-3">
-            <input ref={inputRef} value={value} onChange={(e) => { if (!finished) { setValue(e.target.value); if (!started && e.target.value) setStarted(true); } }} onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); submitWord(); } }} disabled={finished} autoComplete="off" autoCorrect="off" spellCheck={false} placeholder="Type the word and press Enter" dir={activeLanguage.direction} className="flex-1 min-w-0 rounded-lg border border-light-border dark:border-dark-border bg-light-bg dark:bg-dark-bg px-4 py-3 text-lg focus:outline-none focus:ring-2 focus:ring-primary" />
+            <input ref={inputRef} value={value} onChange={(e) => { if (!finished) {
+              setValue(e.target.value);
+              if (!started && e.target.value) {
+                endAtRef.current = Date.now() + ROUND_SECONDS * 1000;
+                setStarted(true);
+              }
+            } }} onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); submitWord(); } }} disabled={finished} autoComplete="off" autoCorrect="off" spellCheck={false} placeholder="Type the word and press Enter" dir={activeLanguage.direction} className="flex-1 min-w-0 rounded-lg border border-light-border dark:border-dark-border bg-light-bg dark:bg-dark-bg px-4 py-3 text-lg focus:outline-none focus:ring-2 focus:ring-primary" />
             <button type="button" onClick={submitWord} disabled={finished || !value.trim()} className="px-6 py-3 rounded-lg bg-primary text-on-primary font-semibold disabled:opacity-50">Submit</button>
           </div>
           <div className="flex flex-wrap items-center justify-between gap-3 text-body-sm text-light-text-secondary"><span>Wrong words: {errors}</span><span>{started ? 'Keep going!' : 'Start typing to begin the timer.'}</span></div>
