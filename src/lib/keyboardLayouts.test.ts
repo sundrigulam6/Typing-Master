@@ -16,7 +16,7 @@ test('every lesson letter in all 12 languages has a keyboard finger mapping', ()
 });
 
 test('Urdu InPage phonetic base and shifted H keys are mapped correctly', () => {
-  assert.equal(convertPhysicalInput('aHh', 'ur'), 'احدھ');
+  assert.equal(convertPhysicalInput('aHh', 'ur'), 'احھ');
   assert.equal(getTargetKeyInfo('ھ', 'qwerty', 'ur').matchedCode, 'h');
   assert.equal(getTargetKeyInfo('ح', 'qwerty', 'ur').matchedCode, 'h');
 });
