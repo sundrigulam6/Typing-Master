@@ -15,6 +15,7 @@ export default function ProgressAnalytics() {
   cutoff.setDate(cutoff.getDate() - 29);
   cutoff.setHours(0,0,0,0);
   const sessions = store.sessions.filter((s) => s.user_id === user?.id && new Date(s.created_at) >= cutoff);
+  const challengeResults = store.challengeResults.filter((r) => r.user_id === user?.id && new Date(r.completed_at) >= cutoff);
   const days = Array.from({length:30},(_,i)=>{
     const date=new Date(cutoff); date.setDate(cutoff.getDate()+i);
     const key=dateKey(date);
@@ -41,5 +42,30 @@ export default function ProgressAnalytics() {
       <div className="text-xs text-light-text-muted">Hover or tap a bar to see the date, WPM, accuracy and session count.</div>
     </section>
     <section className="rounded-xl border border-light-border dark:border-dark-border bg-light-surface dark:bg-dark-surface p-5 space-y-3"><h2 className="text-title-lg font-bold">Daily detail</h2><div className="overflow-x-auto"><table className="w-full text-sm"><thead><tr className="text-left border-b border-light-border dark:border-dark-border"><th className="py-2">Date</th><th className="py-2">Sessions</th><th className="py-2">Avg WPM</th><th className="py-2">Accuracy</th></tr></thead><tbody>{days.filter(d=>d.count>0).slice().reverse().map(d=><tr key={d.key} className="border-b border-light-border/60 dark:border-dark-border/60"><td className="py-2">{d.label}</td><td>{d.count}</td><td>{d.wpm}</td><td>{d.accuracy}%</td></tr>)}</tbody></table></div>{sessions.length===0&&<p className="text-sm text-light-text-secondary">No lesson sessions in the last 30 days yet. Complete a lesson and your chart will appear here.</p>}</section>
+    <section className="rounded-xl border border-light-border dark:border-dark-border bg-light-surface dark:bg-dark-surface p-5 space-y-3">
+      <div>
+        <h2 className="text-title-lg font-bold">Speed Test & Arcade history</h2>
+        <p className="text-body-sm text-light-text-secondary dark:text-dark-text-secondary">Completed timed challenges from the last 30 days.</p>
+      </div>
+      {challengeResults.length > 0 ? (
+        <div className="overflow-x-auto">
+          <table className="w-full text-sm">
+            <thead><tr className="text-left border-b border-light-border dark:border-dark-border"><th className="py-2 pr-3">Date</th><th className="py-2 pr-3">Activity</th><th className="py-2 pr-3">Language</th><th className="py-2 pr-3">Duration</th><th className="py-2 pr-3">WPM</th><th className="py-2">Accuracy</th></tr></thead>
+            <tbody>
+              {challengeResults.slice().sort((a,b)=>new Date(b.completed_at).getTime()-new Date(a.completed_at).getTime()).map((result)=>(
+                <tr key={result.id} className="border-b border-light-border/60 dark:border-dark-border/60">
+                  <td className="py-2 pr-3 whitespace-nowrap">{new Date(result.completed_at).toLocaleDateString()}</td>
+                  <td className="py-2 pr-3 whitespace-nowrap">{result.activity === 'speed_test' ? 'Speed Test' : 'Typing Arcade'}</td>
+                  <td className="py-2 pr-3">{result.language_code.toUpperCase()}</td>
+                  <td className="py-2 pr-3 whitespace-nowrap">{Math.round(result.duration_seconds / 60 * 10) / 10} min</td>
+                  <td className="py-2 pr-3">{result.wpm}</td>
+                  <td className="py-2">{result.accuracy}%</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      ) : <p className="text-sm text-light-text-secondary">No Speed Test or Arcade results in the last 30 days yet.</p>}
+    </section>
   </div></StudentShell>;
 }
