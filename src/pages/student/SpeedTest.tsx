@@ -20,6 +20,7 @@ export default function SpeedTest() {
   const inputRef = useRef<HTMLTextAreaElement | null>(null);
   const composingRef = useRef(false);
   const savedRunRef = useRef(false);
+  const endAtRef = useRef<number | null>(null);
   const [saveStatus, setSaveStatus] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle');
 
   const targetText = useMemo(() => {
@@ -48,6 +49,8 @@ export default function SpeedTest() {
     setFinished(false);
     savedRunRef.current = false;
     setSaveStatus('idle');
+    endAtRef.current = null;
+    endAtRef.current = null;
     setRemainingSeconds(durationMinutes * 60);
     window.setTimeout(() => inputRef.current?.focus(), 80);
   }, [activeLanguage.code, durationMinutes]);
@@ -55,8 +58,15 @@ export default function SpeedTest() {
   useEffect(() => {
     if (!started || finished) return;
     const timer = window.setInterval(() => {
-      setRemainingSeconds((value) => Math.max(0, value - 1));
-    }, 1000);
+      const endAt = endAtRef.current;
+      if (endAt === null) return;
+      const remaining = Math.max(0, Math.ceil((endAt - Date.now()) / 1000));
+      setRemainingSeconds(remaining);
+      if (remaining === 0) {
+        window.clearInterval(timer);
+        setFinished(true);
+      }
+    }, 200);
     return () => window.clearInterval(timer);
   }, [started, finished]);
 
@@ -89,7 +99,10 @@ export default function SpeedTest() {
   const handleChange = (value: string) => {
     if (finished) return;
     const next = splitGraphemes(value).slice(0, targetChars.length).join('');
-    if (next.length > 0 && !started) setStarted(true);
+    if (next.length > 0 && !started) {
+      endAtRef.current = Date.now() + durationMinutes * 60 * 1000;
+      setStarted(true);
+    }
     setTypedText(next);
   };
 
