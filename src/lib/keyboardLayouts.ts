@@ -31,6 +31,9 @@ const QWERTY_ROWS: KeyCell[][] = [
     { code: 'i', label: 'I', finger: 'right-middle' },
     { code: 'o', label: 'O', finger: 'right-ring' },
     { code: 'p', label: 'P', finger: 'right-pinky' },
+    { code: '[', label: '[', shiftLabel: '{', finger: 'right-pinky' },
+    { code: ']', label: ']', shiftLabel: '}', finger: 'right-pinky' },
+    { code: '\\', label: '\\', shiftLabel: '|', finger: 'right-pinky' },
   ],
   [
     { code: 'a', label: 'A', finger: 'left-pinky' },
@@ -43,6 +46,7 @@ const QWERTY_ROWS: KeyCell[][] = [
     { code: 'k', label: 'K', finger: 'right-middle' },
     { code: 'l', label: 'L', finger: 'right-ring' },
     { code: ';', label: ';', finger: 'right-pinky' },
+    { code: "'", label: "'", shiftLabel: '"', finger: 'right-pinky' },
   ],
   [
     { code: 'z', label: 'Z', finger: 'left-pinky' },
@@ -137,8 +141,8 @@ const SCRIPT_OVERLAYS: Record<string, Record<string, string>> = {
     z: 'ز', x: 'ش', c: 'چ', v: 'ط', b: 'ب', n: 'ن', m: 'م', ',': '،', '.': '۔', '/': '/',
   },
   ar: {
-    q: 'ض', w: 'ص', e: 'ث', r: 'ق', t: 'ف', y: 'غ', u: 'ع', i: 'ه', o: 'خ', p: 'ح',
-    a: 'ش', s: 'س', d: 'ي', f: 'ب', g: 'ل', h: 'ا', j: 'ت', k: 'ن', l: 'م', ';': 'ك',
+    q: 'ض', w: 'ص', e: 'ث', r: 'ق', t: 'ف', y: 'غ', u: 'ع', i: 'ه', o: 'خ', p: 'ح', '[': 'ج', ']': 'د',
+    a: 'ش', s: 'س', d: 'ي', f: 'ب', g: 'ل', h: 'ا', j: 'ت', k: 'ن', l: 'م', ';': 'ك', "'": 'ط',
     z: 'ئ', x: 'ء', c: 'ؤ', v: 'ر', b: 'لا', n: 'ى', m: 'ة', ',': 'و', '.': 'ز', '/': 'ظ',
   },
   hi: {
