@@ -27,5 +27,6 @@ Run the TypeScript check and production build before deploying:
 
 ```bash
 npm run lint
+npm test
 npm run build
 ```
